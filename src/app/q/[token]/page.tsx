@@ -7,6 +7,7 @@ import { PublicDecisionForm } from "@/components/public-quote/decision-form";
 import { PublicQuoteDocument } from "@/components/public-quote/document";
 import { PublicPaymentSection } from "@/components/public-quote/payment-section";
 import { PublicBillingSection } from "@/components/public-quote/billing-section";
+import { PublicQuoteBar } from "@/components/public-quote/quote-bar";
 import { ensureMigrated, getDb } from "@/db/client";
 import { headlineTotal, logoSrc } from "@/domain/quote-snapshot";
 import { loadQuoteAcceptance, toAcceptanceOverlay } from "@/server/acceptance";
@@ -29,9 +30,51 @@ const longDate = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long
 
 export default function PublicQuotePage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<div className="pq" aria-busy="true" />}>
+    <Suspense fallback={<PublicQuoteSkeleton />}>
       <PublicQuoteContent params={params} />
     </Suspense>
+  );
+}
+
+function PublicQuoteSkeleton() {
+  return (
+    <div className="pq pq-skel" aria-busy="true" aria-live="polite">
+      <span className="visually-hidden">Caricamento del preventivo…</span>
+      <header className="pq-top">
+        <span className="pq-brand">
+          <i className="pq-skel-block pq-skel-logo" aria-hidden="true" />
+          <span className="pq-skel-block pq-skel-name" />
+        </span>
+        <div className="pq-who">
+          <span className="pq-skel-block pq-skel-title" />
+          <span className="pq-skel-block pq-skel-sub" />
+        </div>
+        <div className="pq-top-end">
+          <span className="pq-skel-block pq-skel-pill" />
+          <span className="pq-skel-block pq-skel-btn" />
+        </div>
+      </header>
+      <main className="pq-main">
+        <div className="pq-doc">
+          <div className="preview-paper pq-skel-paper">
+            <span className="pq-skel-block pq-skel-line wide" />
+            <span className="pq-skel-block pq-skel-line" />
+            <span className="pq-skel-block pq-skel-line" />
+            <span className="pq-skel-block pq-skel-line mid" />
+            <span className="pq-skel-block pq-skel-table" />
+          </div>
+        </div>
+        <aside className="pq-aside" aria-hidden="true">
+          <section className="pq-card">
+            <span className="pq-skel-block pq-skel-eyebrow" />
+            <span className="pq-skel-block pq-skel-total" />
+            <span className="pq-skel-block pq-skel-line" />
+            <span className="pq-skel-block pq-skel-line mid" />
+            <span className="pq-skel-block pq-skel-cta" />
+          </section>
+        </aside>
+      </main>
+    </div>
   );
 }
 
@@ -39,7 +82,8 @@ async function PublicQuoteContent({ params }: { params: Params }) {
   await connection();
   const { token } = await params;
   await ensureMigrated();
-  const view = await loadPublicQuote(getDb(), token, clientIp(await headers()));
+  const db = getDb();
+  const view = await loadPublicQuote(db, token, clientIp(await headers()));
   if (view.kind !== "active") return <StatePage view={view} />;
 
   const { snapshot, versionNo } = view;
@@ -49,22 +93,42 @@ async function PublicQuoteContent({ params }: { params: Params }) {
   const daysLeft = view.daysLeft;
   const accepted = view.status === "accepted";
   const total = headlineTotal(snapshot.totals);
-  const payment = await loadQuotePaymentForPublic(getDb(), view.workspaceId, view.quoteId, accepted);
-  const billing = await loadQuoteBillingForPublic(getDb(), { workspaceId: view.workspaceId, quoteId: view.quoteId, accepted, snapshot, hasPayment: Boolean(payment) });
-  const billingTerms = await loadBillingTermsLine(getDb(), view.workspaceId, view.quoteId);
-  const acceptance = toAcceptanceOverlay(
-    accepted ? await loadQuoteAcceptance(getDb(), view.workspaceId, view.quoteId) : null,
-    !accepted && view.status !== "rejected",
-  );
+  const logo = logoSrc(snapshot);
+  const [payment, billingTerms, acceptanceRow] = await Promise.all([
+    loadQuotePaymentForPublic(db, view.workspaceId, view.quoteId, accepted),
+    loadBillingTermsLine(db, view.workspaceId, view.quoteId),
+    accepted ? loadQuoteAcceptance(db, view.workspaceId, view.quoteId) : Promise.resolve(null),
+  ]);
+  const billing = await loadQuoteBillingForPublic(db, {
+    workspaceId: view.workspaceId,
+    quoteId: view.quoteId,
+    accepted,
+    snapshot,
+    hasPayment: Boolean(payment),
+  });
+  const acceptance = toAcceptanceOverlay(acceptanceRow, !accepted && view.status !== "rejected");
   const contactFirst = view.contactName?.trim().split(/\s+/)[0] ?? null;
   const subtitle = [snapshot.client ? `Per ${snapshot.client.name}` : null, `versione ${versionNo}${view.sentAt ? ` del ${longDate.format(view.sentAt)}` : ""}`].filter(Boolean).join(" · ");
+  const canAccept = view.status !== "accepted" && view.status !== "rejected";
+  const canPay = Boolean(payment && payment.status !== "paid" && !payment.lockedByInvoice);
+  const barCta = canAccept
+    ? { kind: "accept" as const, label: "Accetta e firma", target: "firma" }
+    : canPay
+      ? { kind: "pay" as const, label: "Vai al pagamento", target: "pagamento" }
+      : null;
 
   return (
     <div className="pq">
       <ViewBeacon token={clean} />
       <header className="pq-top">
         <span className="pq-brand">
-          <i aria-hidden="true">{(view.studioName.trim()[0] ?? "S").toUpperCase()}</i>
+          {logo ? (
+            // Data URL from the frozen snapshot: next/image cannot optimise it.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo} alt="" width={26} height={26} />
+          ) : (
+            <i aria-hidden="true">{(view.studioName.trim()[0] ?? "S").toUpperCase()}</i>
+          )}
           <span>{view.studioName}</span>
         </span>
         <div className="pq-who">
@@ -92,7 +156,7 @@ async function PublicQuoteContent({ params }: { params: Params }) {
       <main className="pq-main">
         <div className="pq-doc">
           <div className="preview-paper">
-            <PublicQuoteDocument snapshot={snapshot} assetBase={`/q/${clean}/img/`} logoSrc={logoSrc(snapshot)} watermark={null} versionLabel={`v${versionNo}`} layout="auto" acceptance={acceptance} billingTerms={billingTerms} />
+            <PublicQuoteDocument snapshot={snapshot} assetBase={`/q/${clean}/img/`} logoSrc={logo} watermark={null} versionLabel={`v${versionNo}`} layout="auto" acceptance={acceptance} billingTerms={billingTerms} />
           </div>
         </div>
 
@@ -149,15 +213,7 @@ async function PublicQuoteContent({ params }: { params: Params }) {
         </aside>
       </main>
 
-      <div className="pq-bar" aria-label="Totale e PDF">
-        <div>
-          <small>Totale IVA inclusa</small>
-          <strong>{total}</strong>
-        </div>
-        <a className="pq-btn dark" href={pdfHref} download>
-          <Download size={16} aria-hidden="true" /> PDF
-        </a>
-      </div>
+      <PublicQuoteBar total={total} pdfHref={pdfHref} cta={barCta} />
       <LegalLinks className="pq-legal" />
     </div>
   );

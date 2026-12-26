@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Copy, FileText, Plus, SquarePen, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Download, Eye, FileText, Link2, Plus, SquarePen, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
-import { FilterTabs, Pagination, SearchBox } from "@/components/data/controls";
+import { toast } from "sonner";
+import { FilterTabs, Pagination, SearchBox, useHref } from "@/components/data/controls";
 import { FROM_BOTTOM, FROM_LEFT, useCardMotion } from "@/components/motion/card-motion";
 import { useMoving, useSectionTransition } from "@/components/motion/section-transition";
 import { cn } from "@/lib/cn";
@@ -18,8 +19,8 @@ import { PageHeader, StatusBadge } from "@/components/ui/status";
 import { messages } from "@/i18n/it";
 import { formatEuro } from "@/domain/money";
 import { quoteStatusLabel, quoteStatusTone, type QuoteFilter } from "@/domain/quote-status";
-import { deleteQuoteAction, duplicateQuoteAction } from "@/server/actions/quotes";
-import type { QuoteList, QuoteRow } from "@/server/quotes";
+import { deleteQuoteAction, duplicateQuoteAction, revealQuotePublicUrlAction } from "@/server/actions/quotes";
+import type { QuoteList, QuoteRow, QuoteSort } from "@/server/quotes";
 import { HoldDelete } from "@/components/ui/destructive";
 
 const dateFormat = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Rome" });
@@ -33,15 +34,87 @@ export function QuoteAmount({ row }: { row: Pick<QuoteRow, "totalCents" | "recur
   );
 }
 
-export function QuotesView({ list, filter, canWrite }: { list: QuoteList; filter: QuoteFilter; canWrite: boolean }) {
+function sortState(sort: QuoteSort, column: "client" | "status" | "updated" | "total"): "ascending" | "descending" | "none" {
+  if (column === "updated") return sort === "updated" ? "descending" : sort === "-updated" ? "ascending" : "none";
+  if (column === "total") return sort === "total" ? "descending" : sort === "-total" ? "ascending" : "none";
+  if (column === "status") return sort === "status" ? "ascending" : sort === "-status" ? "descending" : "none";
+  return sort === "client" ? "ascending" : sort === "-client" ? "descending" : "none";
+}
+
+function nextSort(sort: QuoteSort, column: "client" | "status" | "updated" | "total"): string | null {
+  if (column === "updated") return sort === "updated" ? "-updated" : null;
+  if (column === "total") return sort === "total" ? "-total" : "total";
+  if (column === "status") return sort === "status" ? "-status" : "status";
+  return sort === "client" ? "-client" : "client";
+}
+
+function SortHead({
+  label,
+  column,
+  sort,
+  numeric,
+}: {
+  label: string;
+  column: "client" | "status" | "updated" | "total";
+  sort: QuoteSort;
+  numeric?: boolean;
+}) {
+  const href = useHref();
+  const state = sortState(sort, column);
+  const next = nextSort(sort, column);
+  return (
+    <span className={cn(numeric && "num")} aria-sort={state}>
+      <Link className="quote-sort" href={href({ sort: next, page: null })} scroll={false} replace>
+        {label}
+        {state === "descending" ? <ArrowDown size={13} aria-hidden="true" /> : state === "ascending" ? <ArrowUp size={13} aria-hidden="true" /> : null}
+      </Link>
+    </span>
+  );
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function downloadPdf(quoteId: string) {
+  const link = document.createElement("a");
+  link.href = `/api/quotes/${quoteId}/pdf?download=1`;
+  link.download = "";
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+
+export function QuotesView({ list, filter, sort, canWrite }: { list: QuoteList; filter: QuoteFilter; sort: QuoteSort; canWrite: boolean }) {
   const router = useRouter();
   const { run, pending } = useAction();
   const [confirming, setConfirming] = useState<QuoteRow | null>(null);
   const hasAny = list.workspaceTotal > 0;
-  // Build up / tear down: title fades, toolbar from the left, list from below; out in reverse.
+  // Build up: title fades, toolbar from the left, list from below.
   const m = useCardMotion();
   const { visit, leaving } = useSectionTransition();
   const { moving, settle } = useMoving();
+
+  async function copyPublicLink(row: QuoteRow) {
+    if (!row.hasPublicLink) {
+      toast.error("Questo preventivo non ha ancora un link pubblico.");
+      return;
+    }
+    const result = await revealQuotePublicUrlAction(row.id);
+    if (!result.ok) {
+      toast.error(result.message);
+      return;
+    }
+    const copied = await copyText(result.value.url);
+    if (copied) toast.success("Link pubblico copiato.");
+    else toast.error("Non è stato possibile copiare il link.");
+  }
+
   return (
     <motion.div
       key={visit}
@@ -109,12 +182,12 @@ export function QuotesView({ list, filter, canWrite }: { list: QuoteList; filter
           )
         ) : (
           <div className="quote-table">
-            <div className="quote-head" aria-hidden="true">
+            <div className="quote-head">
               <span>Preventivo</span>
-              <span>Cliente</span>
-              <span>Stato</span>
-              <span>Aggiornato</span>
-              <span className="num">Totale</span>
+              <SortHead label="Cliente" column="client" sort={sort} />
+              <SortHead label="Stato" column="status" sort={sort} />
+              <SortHead label="Aggiornato" column="updated" sort={sort} />
+              <SortHead label="Totale" column="total" sort={sort} numeric />
               <span />
             </div>
             <ul className="quote-rows" aria-label="Preventivi">
@@ -141,10 +214,49 @@ export function QuotesView({ list, filter, canWrite }: { list: QuoteList; filter
                     <QuoteAmount row={row} />
                   </span>
                   <span className="row-actions">
+                    <span className="quote-quick">
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        title={row.hasPublicLink ? "Copia link pubblico" : "Nessun link pubblico"}
+                        aria-label={`Copia link pubblico di ${row.title}`}
+                        onClick={() => void copyPublicLink(row)}
+                      >
+                        <Link2 size={15} aria-hidden="true" />
+                      </button>
+                      <a
+                        className="icon-btn"
+                        href={`/api/quotes/${row.id}/pdf?download=1`}
+                        download
+                        title="Scarica PDF"
+                        aria-label={`Scarica PDF di ${row.title}`}
+                      >
+                        <Download size={15} aria-hidden="true" />
+                      </a>
+                      <Link className="icon-btn" href={`/app/quotes/${row.id}/preview`} title="Anteprima" aria-label={`Anteprima di ${row.title}`}>
+                        <Eye size={15} aria-hidden="true" />
+                      </Link>
+                    </span>
                     <ActionMenu
                       label={`Azioni per ${row.title}`}
                       items={[
                         { label: "Apri nell'editor", icon: <SquarePen size={16} aria-hidden="true" />, onSelect: () => router.push(`/app/quotes/${row.id}`) },
+                        {
+                          label: "Copia link pubblico",
+                          icon: <Link2 size={16} aria-hidden="true" />,
+                          onSelect: () => void copyPublicLink(row),
+                          disabledReason: row.hasPublicLink ? undefined : "Invia il preventivo per creare il link pubblico.",
+                        },
+                        {
+                          label: "Scarica PDF",
+                          icon: <Download size={16} aria-hidden="true" />,
+                          onSelect: () => downloadPdf(row.id),
+                        },
+                        {
+                          label: "Anteprima",
+                          icon: <Eye size={16} aria-hidden="true" />,
+                          onSelect: () => router.push(`/app/quotes/${row.id}/preview`),
+                        },
                         {
                           label: "Duplica",
                           icon: <Copy size={16} aria-hidden="true" />,

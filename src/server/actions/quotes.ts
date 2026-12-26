@@ -9,6 +9,7 @@ import {
   duplicateQuote,
   linesFromCatalog,
   restoreVersion,
+  revealQuotePublicUrl,
   saveDraft,
   uploadQuoteImage,
   type SaveDraftResult,
@@ -79,6 +80,11 @@ export async function catalogLinesAction(itemIds: unknown): Promise<ActionResult
   if (!access.ok) return toAction(access);
   const ids = Array.isArray(itemIds) ? itemIds.filter((value): value is string => typeof value === "string").slice(0, 50) : [];
   return toAction(await linesFromCatalog(db, actor.workspaceId, ids.map((value) => value.slice(0, 64))));
+}
+
+export async function revealQuotePublicUrlAction(quoteId: unknown): Promise<ActionResult<{ url: string }>> {
+  const { db, actor } = await requireContext();
+  return toAction(await revealQuotePublicUrl(db, actor, id(quoteId)));
 }
 
 export async function uploadQuoteImageAction(quoteId: unknown, form: FormData): Promise<ActionResult<{ assetId: string }>> {

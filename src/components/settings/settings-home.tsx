@@ -14,29 +14,29 @@ import { LegalLinks } from "@/components/legal/legal-links";
  */
 
 type Dir = { x: number; y: number };
-const FROM_TOP: Dir = { x: 0, y: -140 };
-const FROM_BOTTOM: Dir = { x: 0, y: 150 };
-const FROM_LEFT: Dir = { x: -160, y: 0 };
-const FROM_RIGHT: Dir = { x: 160, y: 0 };
+const FROM_TOP: Dir = { x: 0, y: -10 };
+const FROM_BOTTOM: Dir = { x: 0, y: 12 };
+const FROM_LEFT: Dir = { x: -10, y: 0 };
+const FROM_RIGHT: Dir = { x: 10, y: 0 };
 
 /** Hero from above; row 1 left, below, right; row 2: Team left, the two micro cards top and bottom, Fatturazione right. */
 const dirs = { hero: FROM_TOP, profile: FROM_LEFT, brand: FROM_BOTTOM, fiscal: FROM_RIGHT, team: FROM_LEFT, workspace: FROM_LEFT, numbering: FROM_TOP, terms: FROM_BOTTOM, payments: FROM_RIGHT, billing: FROM_RIGHT } as const;
 
 const ease = [0.16, 1, 0.3, 1] as const;
-const spring = { type: "spring", stiffness: 260, damping: 28, mass: 0.9 } as const;
+const spring = { type: "spring", stiffness: 420, damping: 36, mass: 0.7 } as const;
 
 function useHomeMotion() {
   const reduced = useReducedMotion() ?? false;
   const { leaving } = useSectionTransition();
   const grid: Variants = reduced
     ? { hidden: {}, show: {}, exit: {} }
-    : { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } }, exit: { transition: { staggerChildren: 0.05, staggerDirection: -1 } } };
+    : { hidden: {}, show: { transition: { staggerChildren: 0.025, delayChildren: 0.02 } }, exit: { transition: { staggerChildren: 0, staggerDirection: -1 } } };
   const item: Variants = reduced
     ? { hidden: { opacity: 1, x: 0, y: 0, scale: 1 }, show: { opacity: 1, x: 0, y: 0, scale: 1, transition: { duration: 0 } }, exit: { opacity: 1 } }
     : {
-        hidden: (d: Dir = FROM_BOTTOM) => ({ opacity: 0, x: d.x, y: d.y, scale: 0.96 }),
-        show: { opacity: 1, x: 0, y: 0, scale: 1, transition: { ...spring, opacity: { duration: 0.35, ease } } },
-        exit: (d: Dir = FROM_BOTTOM) => ({ opacity: 0, x: d.x, y: d.y, scale: 0.96, transition: { duration: 0.34, ease: [0.55, 0, 0.75, 0.2] } }),
+        hidden: (d: Dir = FROM_BOTTOM) => ({ opacity: 0, x: d.x, y: d.y, scale: 0.995 }),
+        show: { opacity: 1, x: 0, y: 0, scale: 1, transition: { ...spring, opacity: { duration: 0.2, ease } } },
+        exit: { opacity: 1, x: 0, y: 0, scale: 1, transition: { duration: 0 } },
       };
   const lift = reduced || leaving ? undefined : { y: -4, transition: { duration: 0.25, ease } };
   const press = reduced ? undefined : { scale: 0.97 };
@@ -52,9 +52,9 @@ export function SettingsHome() {
     <div className="st-page">
       <motion.header
         className="st-head"
-        initial={m.reduced ? false : { opacity: 0, y: -16 }}
-        animate={leaving && !m.reduced ? { opacity: 0, y: -16 } : { opacity: 1, y: 0 }}
-        transition={{ duration: leaving ? 0.3 : 0.5, ease }}
+        initial={m.reduced ? false : { opacity: 0, y: -8 }}
+        animate={leaving && !m.reduced ? { opacity: 0, y: -8 } : { opacity: 1, y: 0 }}
+        transition={{ duration: leaving ? 0.12 : 0.2, ease }}
       >
         <h1>{messages.settings.title}</h1>
         <p>{messages.settings.subtitle}</p>
