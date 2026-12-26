@@ -16,7 +16,7 @@ type CtaProps = {
 
 function CtaAnchor({ href, children, className, icon }: { href: string; children: ReactNode; className?: string; icon: boolean }) {
   return (
-    <a href={href} className={className} data-lp-leave="">
+    <a href={href} className={className}>
       <span className="lp-btn-label">{children}</span>
       {icon ? (
         <span className="lp-btn-icon" aria-hidden="true">
@@ -57,7 +57,7 @@ async function SessionAwareCta({ label, signedLabel, className, icon }: Required
 /** Nav "Accedi" link: hidden behind "Apri l'app" when already signed in. */
 export function LoginLink() {
   const anchor = (
-    <a href="/login" className="lp-nav-login" data-lp-leave="">
+    <a href="/login" className="lp-nav-login">
       Accedi
     </a>
   );
