@@ -17,6 +17,9 @@ import { loadPublicQuote, type PublicQuoteView } from "@/server/public-quote";
 import { clientIp } from "@/server/request-meta";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { ViewBeacon } from "./view-beacon";
+import "@/styles/quote-doc.css";
+import "@/styles/public-quote.css";
+import "@/styles/payments.css";
 
 export const metadata: Metadata = {
   title: "Preventivo",

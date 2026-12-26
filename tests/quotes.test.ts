@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import type { AppDatabase } from "@/db/client";
+import { quotes } from "@/db/schema";
 import { computeTotals, documentSchema, initialDocument, lineFromCatalog, newBlock, type QuoteDocument, type QuoteLine } from "@/domain/quote-document";
 import { canonicalJson, sectionNumbers, summaryGroups } from "@/domain/quote-snapshot";
 import { templateKeys } from "@/domain/templates";
@@ -10,6 +12,7 @@ import {
   createQuote,
   createQuickDraft,
   createVersion,
+  deleteDraftQuotes,
   deleteQuote,
   duplicateQuote,
   getDraftSnapshot,
@@ -284,6 +287,25 @@ describe("motore preventivi", () => {
     must(await deleteQuote(db, member, memberQuote.id));
     must(await deleteQuote(db, alpha, ownerQuote.id));
     expect(must(await listQuotes(db, alpha)).workspaceTotal).toBe(0);
+  });
+
+  it("elimina in blocco solo le bozze del workspace e protegge i preventivi inviati", async () => {
+    const draftA = await newQuote({ title: "Bozza A" });
+    const draftB = await newQuote({ title: "Bozza B" });
+    const sent = await newQuote({ title: "Già inviato" });
+    await db.update(quotes).set({ status: "pending" }).where(eq(quotes.id, sent.id));
+    const betaClient = must(await createClient(db, beta, { kind: "privato", name: "Cliente Beta" })).id;
+    const foreign = must(await createQuote(db, beta, { clientId: betaClient, title: "Bozza Beta" }));
+
+    const mixed = must(await deleteDraftQuotes(db, alpha, [draftA.id, sent.id, foreign.id, draftB.id]));
+    expect(mixed).toEqual({ deleted: 2, skipped: 2 });
+    const left = must(await listQuotes(db, alpha));
+    expect(left.items.map((row) => row.id)).toEqual([sent.id]);
+    expect(must(await listQuotes(db, beta)).items.map((row) => row.id)).toContain(foreign.id);
+
+    const onlySent = await deleteDraftQuotes(db, alpha, [sent.id]);
+    expect(onlySent.ok).toBe(false);
+    expect(must(await listQuotes(db, alpha)).workspaceTotal).toBe(1);
   });
 
   it("ordina l'elenco per aggiornamento, totale, stato e cliente", async () => {

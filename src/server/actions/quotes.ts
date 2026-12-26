@@ -6,6 +6,7 @@ import {
   createQuote,
   createQuickDraft,
   createVersion,
+  deleteDraftQuotes,
   deleteQuote,
   duplicateQuote,
   linesFromCatalog,
@@ -78,6 +79,20 @@ export async function deleteQuoteAction(quoteId: unknown): Promise<ActionResult<
   const result = await deleteQuote(db, actor, id(quoteId));
   if (result.ok) refresh();
   return toAction(result, "Preventivo eliminato.");
+}
+
+export async function deleteDraftQuotesAction(quoteIds: unknown): Promise<ActionResult<{ deleted: number; skipped: number }>> {
+  const { db, actor } = await requireContext();
+  const ids = Array.isArray(quoteIds) ? quoteIds.map(id) : [];
+  const result = await deleteDraftQuotes(db, actor, ids);
+  if (result.ok) refresh();
+  const deleted = result.ok ? result.value.deleted : 0;
+  const skipped = result.ok ? result.value.skipped : 0;
+  const message =
+    skipped > 0
+      ? `${deleted} ${deleted === 1 ? "bozza eliminata" : "bozze eliminate"}. ${skipped} ${skipped === 1 ? "preventivo protetto è rimasto" : "preventivi protetti sono rimasti"} in elenco.`
+      : `${deleted} ${deleted === 1 ? "bozza eliminata" : "bozze eliminate"}.`;
+  return toAction(result, result.ok ? message : undefined);
 }
 
 /** Catalog lines for the editor picker, copied with the same rules as the wizard. */

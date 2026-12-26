@@ -5,6 +5,7 @@ import {
   createCatalogItem,
   createCategory,
   deleteCatalogItem,
+  deleteCatalogItems,
   deleteCategory,
   duplicateCatalogItem,
   getCatalogItem,
@@ -155,5 +156,21 @@ describe("catalogo", () => {
     expect((await deleteCatalogItem(db, member, item.id)).ok).toBe(false);
     expect((await createCategory(db, member, "Nuova")).ok).toBe(false);
     expect((await deleteCatalogItem(db, alpha, item.id)).ok).toBe(true);
+  });
+
+  it("elimina in blocco le voci libere e salta quelle usate in un pacchetto", async () => {
+    const site = must(await createCatalogItem(db, alpha, service("Sito bulk", 100000)));
+    const extra = must(await createCatalogItem(db, alpha, service("Extra bulk", 20000)));
+    must(
+      await createCatalogItem(db, alpha, {
+        ...service("Pacchetto bulk", 110000),
+        type: "pacchetto",
+        components: [{ itemId: site.id, quantityMilli: 1000 }],
+      }),
+    );
+    const bulk = must(await deleteCatalogItems(db, alpha, [site.id, extra.id]));
+    expect(bulk).toEqual({ deleted: 1, skipped: 1 });
+    expect((await getCatalogItem(db, alpha, site.id)).ok).toBe(true);
+    expect((await getCatalogItem(db, alpha, extra.id)).ok).toBe(false);
   });
 });

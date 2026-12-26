@@ -32,6 +32,8 @@
 @font-face { font-family: "CQ Playfair"; src: url("/fonts/quote/playfair-display-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "CQ Playfair"; src: url("/fonts/quote/playfair-display-latin-500-italic.woff2") format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
 
+.preview-paper { width: min(860px, 100%); margin: 0 auto; }
+
 .qd-stage { --qd-fit: 1; width: 100%; position: relative; }
 .qd-sheets { display: flex; flex-direction: column; align-items: center; gap: 28px; }
 .qd-stage[data-layout="sheet"] .qd-sheets { zoom: var(--qd-fit); }

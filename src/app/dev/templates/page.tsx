@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { TemplateLab } from "./template-lab";
 import { templateKeys, type TemplateKey } from "@/domain/templates";
+import "@/styles/quote-doc.css";
 
 export const metadata = { title: "Template lab" };
 

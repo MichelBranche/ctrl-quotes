@@ -1,0 +1,105 @@
+/* Optional dark theme for /app chrome. Quote A4 pages keep each template's own tokens. */
+
+html[data-theme="dark"] {
+  --cq-ink: #f4f4f5;
+  --cq-ink-soft: #d4d4d8;
+  --cq-muted: #a1a1aa;
+  --cq-faint: #8b8b93;
+  --cq-on-primary: #ffffff;
+  --cq-accent-bright: color-mix(in srgb, white 18%, var(--brand));
+  --cq-accent-soft: color-mix(in srgb, var(--brand) 28%, #1c1c22);
+  --cq-accent-wash: color-mix(in srgb, var(--brand) 16%, #16161c);
+  --cq-focus-glow: color-mix(in srgb, var(--brand) 42%, #16161c);
+  --cq-canvas: #0f0f12;
+  --cq-sidebar: #16161c;
+  --cq-surface: #1a1a20;
+  --cq-surface-sunken: #141418;
+  --cq-border: #2a2a32;
+  --cq-border-strong: #3f3f48;
+  --cq-hairline: color-mix(in srgb, white 10%, transparent);
+  --cq-hover: color-mix(in srgb, white 5%, var(--cq-surface));
+  --cq-success: #4ade80;
+  --cq-success-bg: #12301c;
+  --cq-warning: #fbbf24;
+  --cq-warning-bg: #3a2a0c;
+  --cq-danger: #fb7185;
+  --cq-danger-bg: #3a1520;
+  --cq-draft: #d4d4d8;
+  --cq-draft-bg: #2a2a32;
+  --cq-info: #c4b5fd;
+  --cq-info-bg: #24183d;
+  --cq-overlay: rgba(0, 0, 0, 0.62);
+  --cq-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --cq-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.28);
+  --cq-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.32);
+  --cq-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.45);
+  --cq-catalog-lilac: #22182e;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .sb-logo .logo-full,
+html[data-theme="dark"] .sb-logo .logo-icon {
+  filter: brightness(0) invert(1);
+}
+
+html[data-theme="dark"] .ov-badge {
+  background: color-mix(in srgb, var(--brand) 28%, #1c1c22);
+  color: #efe9ff;
+}
+
+html[data-theme="dark"] .pro-btn,
+html[data-theme="dark"] .ov-hero-btn {
+  color: #1a1a1e;
+}
+
+html[data-theme="dark"] .avatar,
+html[data-theme="dark"] .topbar .avatar {
+  background: #3f3f48;
+  color: #f4f4f5;
+}
+
+html[data-theme="dark"] .theme-toggle-row button.is-on {
+  color: #ddd6fe;
+  background: color-mix(in srgb, var(--brand) 28%, #1c1c22);
+}
+
+html[data-theme="dark"] .tpl-white,
+html[data-theme="dark"] .tpl-minimal,
+html[data-theme="dark"] .tpl-cream {
+  color: #1a1a1e;
+}
+
+html[data-theme="dark"] .ve-fit.is-on,
+html[data-theme="dark"] .ve-panel-tab.is-active,
+html[data-theme="dark"] .filter-tabs a[aria-current="page"] {
+  color: #ddd6fe;
+}
+
+html[data-theme="dark"] .ve-frame-label {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .ov-item-ico,
+html[data-theme="dark"] .quote-icon {
+  background: var(--cq-accent-wash);
+}
+
+html[data-theme="dark"] .bl-plan.is-starter {
+  color: var(--cq-hero-ink);
+}
+html[data-theme="dark"] .bl-plan.is-starter .bl-plan-line,
+html[data-theme="dark"] .bl-plan.is-starter .bl-plan-limit,
+html[data-theme="dark"] .bl-plan.is-starter .muted {
+  color: #3a3a40;
+}
+
+/* A4 quote canvas: never inherit the app chrome inversion. */
+html[data-theme="dark"] .qd-stage,
+html[data-theme="dark"] .qd,
+html[data-theme="dark"] .k-page,
+html[data-theme="dark"] .preview-paper,
+html[data-theme="dark"] .pq-doc,
+html[data-theme="dark"] .tpl-thumb {
+  color-scheme: light;
+}

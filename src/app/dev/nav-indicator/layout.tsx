@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { NavIndicatorPreview } from "@/components/shell/nav-preview";
+import "@/styles/shell.css";
 
 export const metadata = { title: "Indicatore sidebar" };
 

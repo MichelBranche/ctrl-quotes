@@ -7,6 +7,7 @@ import {
   addNote,
   createClient,
   deleteClient,
+  deleteClients,
   deleteContact,
   deleteNote,
   saveContact,
@@ -60,6 +61,15 @@ export async function deleteClientAction(clientId: unknown): Promise<ActionResul
   const result = await deleteClient(db, actor, id(clientId));
   if (result.ok) refresh();
   return toAction(result, "Cliente eliminato.");
+}
+
+export async function deleteClientsAction(clientIds: unknown): Promise<ActionResult<{ deleted: number; skipped: number }>> {
+  const { db, actor } = await requireContext();
+  const ids = Array.isArray(clientIds) ? clientIds.map(id) : [];
+  const result = await deleteClients(db, actor, ids);
+  if (result.ok) refresh();
+  const deleted = result.ok ? result.value.deleted : 0;
+  return toAction(result, result.ok ? `${deleted} ${deleted === 1 ? "cliente eliminato" : "clienti eliminati"}.` : undefined);
 }
 
 export async function saveContactAction(

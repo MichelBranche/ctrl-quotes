@@ -1063,6 +1063,43 @@ export async function deleteQuote(db: AppDatabase, actor: Actor, quoteId: string
   return ok({ id: quoteId });
 }
 
+/**
+ * Bulk delete for the quotes list. Only drafts in the actor's workspace are removed;
+ * sent, accepted and otherwise non-draft quotes stay untouched.
+ */
+export async function deleteDraftQuotes(
+  db: AppDatabase,
+  actor: Actor,
+  quoteIds: string[],
+): Promise<Result<{ deleted: number; skipped: number }>> {
+  const access = await authorize(db, actor, "quotes.read");
+  if (!access.ok) return access;
+  const ids = [...new Set(quoteIds.filter((value) => typeof value === "string" && value.length > 0 && value.length <= 64))].slice(0, 100);
+  if (ids.length === 0) return invalid("Seleziona almeno una bozza.");
+  let deleted = 0;
+  let skipped = 0;
+  for (const quoteId of ids) {
+    const quote = await findQuote(db, actor.workspaceId, quoteId);
+    if (!quote) {
+      skipped += 1;
+      continue;
+    }
+    if (asQuoteStatus(quote.status) !== "draft") {
+      skipped += 1;
+      continue;
+    }
+    const result = await deleteQuote(db, actor, quoteId);
+    if (result.ok) deleted += 1;
+    else skipped += 1;
+  }
+  if (deleted === 0) {
+    return skipped > 0
+      ? conflict("Nessuna bozza eliminata. I preventivi inviati o accettati restano protetti.")
+      : invalid("Seleziona almeno una bozza.");
+  }
+  return ok({ deleted, skipped });
+}
+
 const imageMimes = new Set(["image/png", "image/jpeg"]);
 export const quoteImageMaxBytes = 1536 * 1024;
 

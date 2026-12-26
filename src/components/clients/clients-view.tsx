@@ -20,6 +20,7 @@ import {
   Plus,
   RotateCcw,
   UserCheck,
+  Trash2,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -27,18 +28,22 @@ import { ClientDetailPanel } from "@/components/clients/client-detail";
 import type { QuoteRow } from "@/server/quotes";
 import { ClientFormDialog } from "@/components/clients/client-form";
 import { ImportDialog } from "@/components/clients/import-dialog";
+import { BulkBar, SelectBox } from "@/components/data/bulk-bar";
 import { FilterTabs, Pagination, SearchBox, useHref } from "@/components/data/controls";
+import { DensityToggle, useTableDensity } from "@/components/data/table-density";
 import { ActionMenu } from "@/components/data/menu";
 import { useAction } from "@/components/data/use-action";
 import { Button } from "@/components/ui/button";
 import { ClientAvatar } from "@/components/ui/data-display";
 import { IllustratedEmpty } from "@/components/ui/illustrated-empty";
+import { Dialog } from "@/components/ui/overlays";
 import { EmptyState, PageHeader, StatusBadge } from "@/components/ui/status";
+import { HoldDelete } from "@/components/ui/destructive";
 import { messages } from "@/i18n/it";
 import { clientKindLabel, clientStatusLabel, type ClientFilter, type ClientKind, type ClientStatus } from "@/domain/clients";
 import { permissionDeniedMessage } from "@/domain/permissions";
 import { cn } from "@/lib/cn";
-import { archiveClientAction, archiveClientsAction } from "@/server/actions/clients";
+import { archiveClientAction, archiveClientsAction, deleteClientsAction } from "@/server/actions/clients";
 import type { ClientDetail, ClientEvent, ClientList, ClientListItem, ClientSort, ClientStats } from "@/server/clients";
 
 export type ClientPermissions = { write: boolean; remove: boolean; importCsv: boolean; createQuote: boolean };
@@ -310,12 +315,15 @@ function AddressBook({
   const m = useCardMotion();
   const [checked, setChecked] = useState<string[]>([]);
   const [editing, setEditing] = useState<ClientListItem | null>(null);
+  const [bulkDelete, setBulkDelete] = useState(false);
+  const [density] = useTableDensity();
   const { pending, run } = useAction();
   const hasAny = list.workspaceTotal > 0;
   const filtered = Boolean(q) || kind !== "all" || filter !== "all";
   const visibleIds = list.items.map((item) => item.id);
   const selection = checked.filter((id) => visibleIds.includes(id));
   const allChecked = visibleIds.length > 0 && selection.length === visibleIds.length;
+  const someChecked = selection.length > 0 && !allChecked;
   const archiving = filter !== "archived";
 
   const toggle = (id: string) => setChecked((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
@@ -340,7 +348,7 @@ function AddressBook({
   );
 
   return (
-    <motion.section className="card list-pane cl-book" aria-labelledby="cl-book-title" variants={m.item} custom={FROM_BOTTOM}>
+    <motion.section className="card list-pane cl-book" aria-labelledby="cl-book-title" variants={m.item} custom={FROM_BOTTOM} data-density={density}>
       <header className="cl-book-head">
         <h2 id="cl-book-title">
           La tua rubrica <span className="count">{list.workspaceTotal}</span>
@@ -391,6 +399,7 @@ function AddressBook({
         ]}
       />
       <div className="list-tools">
+        <DensityToggle />
         <SearchBox label="Cerca cliente" placeholder="Cerca per nome, email, P. IVA" />
         <label className="cl-kind">
           <span className="visually-hidden">Filtra per tipo</span>
@@ -407,10 +416,7 @@ function AddressBook({
       </div>
 
       {selection.length > 0 && permissions.write ? (
-        <div className="cl-bulk" role="region" aria-label="Clienti selezionati">
-          <span>
-            <strong>{selection.length}</strong> {selection.length === 1 ? "selezionato" : "selezionati"}
-          </span>
+        <BulkBar count={selection.length} singular="selezionato" plural="selezionati" onClear={() => setChecked([])}>
           <Button
             variant="secondary"
             loading={pending}
@@ -419,10 +425,12 @@ function AddressBook({
             {archiving ? <Archive size={16} aria-hidden="true" /> : <ArchiveRestore size={16} aria-hidden="true" />}
             {archiving ? "Archivia" : "Ripristina"}
           </Button>
-          <Button variant="ghost" onClick={() => setChecked([])}>
-            Annulla
-          </Button>
-        </div>
+          {permissions.remove ? (
+            <Button variant="secondary" onClick={() => setBulkDelete(true)}>
+              <Trash2 size={16} aria-hidden="true" /> Elimina
+            </Button>
+          ) : null}
+        </BulkBar>
       ) : null}
 
       {list.items.length === 0 ? (
@@ -436,34 +444,50 @@ function AddressBook({
           ) : null}
         </div>
       ) : view === "grid" ? (
-        <ul className="cl-grid">
-          {list.items.map((client) => (
-            <li key={client.id} className={cn("cl-tile", client.id === selectedId && "is-selected")}>
-              <Link href={href({ id: client.id })} className="cl-tile-link" aria-current={client.id === selectedId ? "true" : undefined} scroll={false}>
-                <ClientAvatar name={client.name} />
-                <strong className="clamp-1">{client.name}</strong>
-                <span className="muted small clamp-1">{client.sector ?? clientKindLabel[client.kind]}</span>
-              </Link>
-              <div className="cl-tile-foot">
-                <StatusBadge tone={statusTone[client.status]}>{statusShort[client.status]}</StatusBadge>
-                <span className="muted small">
-                  {client.quoteCount} {client.quoteCount === 1 ? "preventivo" : "preventivi"}
-                </span>
-                {rowMenu(client)}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <>
+          {visibleIds.length > 0 ? (
+            <div className="cl-grid-select">
+              <SelectBox
+                label="Seleziona tutti i clienti della pagina"
+                checked={allChecked}
+                indeterminate={someChecked}
+                onChange={() => setChecked(allChecked ? [] : visibleIds)}
+              />
+              <span>Seleziona tutti</span>
+            </div>
+          ) : null}
+          <ul className="cl-grid">
+            {list.items.map((client) => (
+              <li key={client.id} className={cn("cl-tile", client.id === selectedId && "is-selected", selection.includes(client.id) && "is-checked")}>
+                <div className="cl-tile-check">
+                  <SelectBox label={`Seleziona ${client.name}`} checked={selection.includes(client.id)} onChange={() => toggle(client.id)} />
+                </div>
+                <Link href={href({ id: client.id })} className="cl-tile-link" aria-current={client.id === selectedId ? "true" : undefined} scroll={false}>
+                  <ClientAvatar name={client.name} />
+                  <strong className="clamp-1">{client.name}</strong>
+                  <span className="muted small clamp-1">{client.sector ?? clientKindLabel[client.kind]}</span>
+                </Link>
+                <div className="cl-tile-foot">
+                  <StatusBadge tone={statusTone[client.status]}>{statusShort[client.status]}</StatusBadge>
+                  <span className="muted small">
+                    {client.quoteCount} {client.quoteCount === 1 ? "preventivo" : "preventivi"}
+                  </span>
+                  {rowMenu(client)}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
       ) : (
         <div className="cl-table-wrap">
           <table className="cl-table">
             <thead>
               <tr>
                 <th className="cl-check" scope="col">
-                  <input
-                    type="checkbox"
-                    aria-label="Seleziona tutti i clienti della pagina"
+                  <SelectBox
+                    label="Seleziona tutti i clienti della pagina"
                     checked={allChecked}
+                    indeterminate={someChecked}
                     onChange={() => setChecked(allChecked ? [] : visibleIds)}
                   />
                 </th>
@@ -495,12 +519,7 @@ function AddressBook({
                 return (
                   <tr key={client.id} className={cn(isSelected && "is-selected", selection.includes(client.id) && "is-checked")}>
                     <td className="cl-check">
-                      <input
-                        type="checkbox"
-                        aria-label={`Seleziona ${client.name}`}
-                        checked={selection.includes(client.id)}
-                        onChange={() => toggle(client.id)}
-                      />
+                      <SelectBox label={`Seleziona ${client.name}`} checked={selection.includes(client.id)} onChange={() => toggle(client.id)} />
                     </td>
                     <td>
                       <Link href={href({ id: client.id })} className="cl-name" aria-current={isSelected ? "true" : undefined} scroll={false}>
@@ -528,6 +547,27 @@ function AddressBook({
       )}
       <Pagination page={list.page} pageSize={list.pageSize} total={list.total} noun="clienti" />
       <ClientFormDialog open={editing !== null} onClose={() => setEditing(null)} client={editing} />
+      <Dialog open={bulkDelete} title="Eliminare i clienti selezionati?" onClose={() => setBulkDelete(false)}>
+        <p>
+          {selection.length === 1
+            ? "Il cliente selezionato sparirà dalla rubrica. I preventivi già creati restano nello storico."
+            : `${selection.length} clienti selezionati spariranno dalla rubrica. I preventivi già creati restano nello storico.`}
+        </p>
+        <div className="dialog-actions">
+          <Button variant="secondary" onClick={() => setBulkDelete(false)} autoFocus>
+            Annulla
+          </Button>
+          <HoldDelete
+            disabled={pending || selection.length === 0}
+            onHold={() => {
+              run(() => deleteClientsAction(selection), () => {
+                setBulkDelete(false);
+                setChecked([]);
+              });
+            }}
+          />
+        </div>
+      </Dialog>
     </motion.section>
   );
 }

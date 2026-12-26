@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Copy, Download, Eye, FileText, Link2, Plus, SquarePen, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { toast } from "sonner";
+import { BulkBar, SelectBox } from "@/components/data/bulk-bar";
 import { FilterTabs, Pagination, SearchBox, useHref } from "@/components/data/controls";
+import { DensityToggle, useTableDensity } from "@/components/data/table-density";
 import { FROM_BOTTOM, FROM_LEFT, useCardMotion } from "@/components/motion/card-motion";
 import { useMoving, useSectionTransition } from "@/components/motion/section-transition";
 import { cn } from "@/lib/cn";
@@ -19,7 +21,7 @@ import { PageHeader, StatusBadge } from "@/components/ui/status";
 import { messages } from "@/i18n/it";
 import { formatEuro } from "@/domain/money";
 import { quoteStatusLabel, quoteStatusTone, type QuoteFilter } from "@/domain/quote-status";
-import { deleteQuoteAction, duplicateQuoteAction, revealQuotePublicUrlAction } from "@/server/actions/quotes";
+import { deleteDraftQuotesAction, deleteQuoteAction, duplicateQuoteAction, revealQuotePublicUrlAction } from "@/server/actions/quotes";
 import type { QuoteList, QuoteRow, QuoteSort } from "@/server/quotes";
 import { HoldDelete } from "@/components/ui/destructive";
 import { QuickDraftButton } from "@/components/quotes/quick-draft-button";
@@ -95,7 +97,17 @@ export function QuotesView({ list, filter, sort, canWrite }: { list: QuoteList; 
   const router = useRouter();
   const { run, pending } = useAction();
   const [confirming, setConfirming] = useState<QuoteRow | null>(null);
+  const [checked, setChecked] = useState<string[]>([]);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [density] = useTableDensity();
   const hasAny = list.workspaceTotal > 0;
+  const visibleIds = list.items.map((row) => row.id);
+  const selection = checked.filter((id) => visibleIds.includes(id));
+  const selectedRows = list.items.filter((row) => selection.includes(row.id));
+  const draftSelection = selectedRows.filter((row) => row.status === "draft");
+  const allChecked = visibleIds.length > 0 && selection.length === visibleIds.length;
+  const someChecked = selection.length > 0 && !allChecked;
+  const toggle = (id: string) => setChecked((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
   // Build up: title fades, toolbar from the left, list from below.
   const m = useCardMotion();
   const { visit, leaving } = useSectionTransition();
@@ -156,10 +168,18 @@ export function QuotesView({ list, filter, sort, canWrite }: { list: QuoteList; 
           ]}
         />
         <div className="toolbar-end">
+          <DensityToggle />
           <SearchBox label="Cerca preventivi" placeholder="Cerca per titolo, numero o cliente" />
         </div>
       </motion.div>
-      <motion.section className="card list-pane quotes-list" aria-label="Elenco preventivi" variants={m.item} custom={FROM_BOTTOM}>
+      <motion.section className="card list-pane quotes-list" aria-label="Elenco preventivi" variants={m.item} custom={FROM_BOTTOM} data-density={density}>
+        {selection.length > 0 ? (
+          <BulkBar count={selection.length} singular="selezionato" plural="selezionati" onClear={() => setChecked([])}>
+            <Button variant="secondary" disabled={!canWrite || draftSelection.length === 0} onClick={() => setBulkOpen(true)}>
+              <Trash2 size={16} aria-hidden="true" /> Elimina bozze
+            </Button>
+          </BulkBar>
+        ) : null}
         {list.items.length === 0 ? (
           hasAny ? (
             <div className="list-empty">
@@ -187,6 +207,14 @@ export function QuotesView({ list, filter, sort, canWrite }: { list: QuoteList; 
         ) : (
           <div className="quote-table">
             <div className="quote-head">
+              <span className="quote-check">
+                <SelectBox
+                  label="Seleziona tutti i preventivi della pagina"
+                  checked={allChecked}
+                  indeterminate={someChecked}
+                  onChange={() => setChecked(allChecked ? [] : visibleIds)}
+                />
+              </span>
               <span>Preventivo</span>
               <SortHead label="Cliente" column="client" sort={sort} />
               <SortHead label="Stato" column="status" sort={sort} />
@@ -196,7 +224,10 @@ export function QuotesView({ list, filter, sort, canWrite }: { list: QuoteList; 
             </div>
             <ul className="quote-rows" aria-label="Preventivi">
               {list.items.map((row) => (
-                <li key={row.id} className="quote-row">
+                <li key={row.id} className={cn("quote-row", selection.includes(row.id) && "is-checked")}>
+                  <span className="quote-check">
+                    <SelectBox label={`Seleziona ${row.title}`} checked={selection.includes(row.id)} onChange={() => toggle(row.id)} />
+                  </span>
                   <Link href={`/app/quotes/${row.id}`} className="quote-main">
                     <span className="quote-icon" aria-hidden="true">
                       <FileText size={16} />
@@ -210,10 +241,10 @@ export function QuotesView({ list, filter, sort, canWrite }: { list: QuoteList; 
                     </span>
                   </Link>
                   <span className="quote-client clamp-1">{row.clientName ?? <span className="muted">Nessun cliente</span>}</span>
-                  <span>
+                  <span className="quote-status">
                     <StatusBadge tone={quoteStatusTone[row.status]}>{quoteStatusLabel[row.status]}</StatusBadge>
                   </span>
-                  <span className="muted small">{dateFormat.format(row.updatedAt)}</span>
+                  <span className="muted small quote-updated">{dateFormat.format(row.updatedAt)}</span>
                   <span className="num quote-total">
                     <QuoteAmount row={row} />
                   </span>
@@ -283,6 +314,30 @@ export function QuotesView({ list, filter, sort, canWrite }: { list: QuoteList; 
         )}
         <Pagination page={list.page} pageSize={list.pageSize} total={list.total} noun="preventivi" />
       </motion.section>
+      <Dialog open={bulkOpen} title="Eliminare le bozze selezionate?" onClose={() => setBulkOpen(false)}>
+        <p>
+          {draftSelection.length === 1
+            ? "La bozza selezionata sparirà per sempre dall'elenco."
+            : `${draftSelection.length} bozze selezionate spariranno per sempre dall'elenco.`}
+          {selectedRows.length > draftSelection.length
+            ? " I preventivi inviati o accettati restano protetti e non verranno eliminati."
+            : " Il numero non verrà riutilizzato."}
+        </p>
+        <div className="dialog-actions">
+          <Button variant="secondary" onClick={() => setBulkOpen(false)} autoFocus>
+            Annulla
+          </Button>
+          <HoldDelete
+            disabled={pending || draftSelection.length === 0}
+            onHold={() => {
+              run(() => deleteDraftQuotesAction(draftSelection.map((row) => row.id)), () => {
+                setBulkOpen(false);
+                setChecked([]);
+              });
+            }}
+          />
+        </div>
+      </Dialog>
       <Dialog open={confirming !== null} title="Eliminare il preventivo?" onClose={() => setConfirming(null)}>
         <p>
           {confirming?.number ?? "Il preventivo"} sparirà per sempre dall&apos;elenco e dallo storico del cliente. Il numero non verrà riutilizzato.

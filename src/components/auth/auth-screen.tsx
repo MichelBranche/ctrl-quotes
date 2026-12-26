@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AuthWaves } from "@/components/auth/auth-waves";
 import { LegalLinks } from "@/components/legal/legal-links";
 import { messages } from "@/i18n/it";
+import "@/styles/auth.css";
 
 /** Split auth card: line waves behind the whole page, saturated brand panel on the left, white form panel on the right. */
 export function AuthScreen({ children }: { children: ReactNode }) {
