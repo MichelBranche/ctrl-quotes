@@ -50,6 +50,73 @@ test("la landing pubblica presenta il prodotto e porta alla registrazione", asyn
   expect(jsonLd).toContain("FAQPage");
 });
 
+test("GSAP trova hero, manifesto e grafico e li anima allo scroll", async ({ page }) => {
+  const misses: string[] = [];
+  page.on("console", (msg) => {
+    const text = msg.text();
+    if ((msg.type() === "warning" || msg.type() === "error") && text.includes("Element not found")) {
+      misses.push(text);
+    }
+  });
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/preventivi/i);
+  await page.waitForFunction(() => (window as Window & { __lpReady?: boolean }).__lpReady === true);
+
+  const words = page.locator(".lp-manifesto .lp-word");
+  await expect(words.first()).toBeVisible();
+  await expect
+    .poll(async () => Number(await words.first().evaluate((node) => getComputedStyle(node).opacity)))
+    .toBeLessThan(0.35);
+
+  await page.locator(".lp-manifesto").evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    window.scrollTo(0, window.scrollY + rect.bottom - window.innerHeight * 0.5);
+  });
+  await expect
+    .poll(async () => {
+      const opacities = await words.evaluateAll((nodes) => nodes.map((node) => Number(getComputedStyle(node).opacity)));
+      return Math.min(...opacities.slice(-4));
+    })
+    .toBeGreaterThan(0.72);
+
+  const bars = page.locator(".lp-chart-bar");
+  await expect
+    .poll(async () =>
+      bars.first().evaluate((node) => {
+        const transform = getComputedStyle(node).transform;
+        if (transform === "none") return 1;
+        return new DOMMatrix(transform).d;
+      }),
+    )
+    .toBeLessThan(0.2);
+
+  await page.locator(".lp-chart").scrollIntoViewIfNeeded();
+  await expect
+    .poll(async () =>
+      bars.first().evaluate((node) => {
+        const transform = getComputedStyle(node).transform;
+        if (transform === "none") return 1;
+        return new DOMMatrix(transform).d;
+      }),
+    )
+    .toBeGreaterThan(0.95);
+
+  const cover = page.locator(".lp-gallery-preview img");
+  await page.locator("#template").scrollIntoViewIfNeeded();
+  await expect(cover).toBeVisible();
+  const coverBox = await cover.evaluate((node) => {
+    const style = getComputedStyle(node);
+    const rect = node.getBoundingClientRect();
+    return { fit: style.objectFit, ratio: rect.width / rect.height };
+  });
+  expect(coverBox.fit).toBe("contain");
+  expect(coverBox.ratio).toBeGreaterThan(0.68);
+  expect(coverBox.ratio).toBeLessThan(0.74);
+
+  expect(misses).toEqual([]);
+});
+
 test("Prova gratis naviga subito, senza sipario", async ({ page }) => {
   await page.goto("/");
   await page.locator(".lp-nav-actions a.lp-btn-lime").click();

@@ -229,13 +229,13 @@ export function Landing() {
             </p>
             <p className="lp-manifesto-text">
               <Words text="Basta PDF allegati che nessuno apre e mail che restano senza risposta." />{" "}
-              <span className="lp-pill is-violet">
+              <em className="lp-serif">
                 <Words text="Un preventivo" />
-              </span>{" "}
+              </em>{" "}
               <Words text="si legge, si" />{" "}
-              <span className="lp-pill is-lime">
+              <em className="lp-serif">
                 <Words text="firma" />
-              </span>{" "}
+              </em>{" "}
               <Words text="e si paga in un unico posto." />{" "}
               <em>
                 <Words text="Tu sai sempre a che punto è." />
@@ -252,7 +252,7 @@ export function Landing() {
                 <span>02</span> Funzionalità
               </p>
               <h2 id="lp-feat-title" className="lp-display" data-split="">
-                <Lines lines={["Tutto quello", <>che serve per <span className="lp-pill is-orange">vendere</span></>]} />
+                <Lines lines={["Tutto quello", <>che serve per <em className="lp-serif">vendere</em></>]} />
               </h2>
             </div>
 
@@ -263,7 +263,12 @@ export function Landing() {
                   <h3>Doppio editor, versioni e undo</h3>
                   <p>Lavori a moduli o direttamente sulla pagina. Ogni modifica si può annullare, e quando la bozza è pronta salvi una versione.</p>
                 </div>
-                <div className="lp-editor-ui" aria-hidden="true">
+                <div className="lp-editor-ui" data-bento-ui="" aria-hidden="true">
+                  <div className="lp-editor-chrome">
+                    <span>Studio Esempio</span>
+                    <small>{LANDING_QUOTE_CODE}</small>
+                    <em>Bozza</em>
+                  </div>
                   <div className="lp-seg">
                     <span className="is-on">Moduli</span>
                     <span>Visuale</span>
@@ -278,7 +283,7 @@ export function Landing() {
                     ))}
                   </ul>
                   <p className="lp-editor-meta">
-                    <Undo2 size={14} /> Ctrl+Z · versioni salvate
+                    <Undo2 size={14} /> Ctrl+Z · versione 3 salvata
                   </p>
                 </div>
                 <Badge text="MODULI ✺ VISUALE ✺ VERSIONI ✺ " className="lp-badge-editor" />
@@ -290,7 +295,7 @@ export function Landing() {
                   <h3>Un link, il cliente legge e firma</h3>
                   <p>Il cliente apre il link privato, legge, scarica il PDF e firma con consenso esplicito. Niente account, niente stampe.</p>
                 </div>
-                <div className="lp-phone" aria-hidden="true">
+                <div className="lp-phone" data-bento-ui="" aria-hidden="true">
                   <Image src={handPhone} alt="" sizes="(max-width: 899px) 70vw, 320px" className="lp-phone-img" />
                   <div className="lp-phone-screen">
                     <p className="lp-phone-url">quotes.ctrlagency.dev</p>
@@ -344,6 +349,14 @@ export function Landing() {
                   <p className="lp-tile-tag">Firma e pagamenti</p>
                   <h3>Firma, acconto e saldo con Stripe</h3>
                 </div>
+                <div className="lp-pay-ui" data-bento-ui="" aria-hidden="true">
+                  <p className="lp-pay-ui-kicker">Cliente Esempio · {LANDING_QUOTE_CODE}</p>
+                  <ol>
+                    <li className="is-done">Firma tracciata</li>
+                    <li className="is-now">Acconto 30% · Stripe</li>
+                    <li>Saldo a consegna</li>
+                  </ol>
+                </div>
                 <ul className="lp-pay-list">
                   <li>
                     <PayChip brand="stripe" label="Stripe" className="is-inline" /> Acconto e saldo con carta
@@ -363,14 +376,23 @@ export function Landing() {
                   <p className="lp-tile-tag">Produttività</p>
                   <h3>Scorciatoie da lavoro vero</h3>
                 </div>
-                <ul className="lp-pro-list" aria-hidden="true">
-                  <li>
-                    <Command size={16} /> Cmd+K
-                  </li>
-                  <li>Bozza veloce</li>
-                  <li>Azioni multiple</li>
-                  <li>Dark Mode in /app</li>
-                </ul>
+                <div className="lp-cmdk" data-bento-ui="" aria-hidden="true">
+                  <div className="lp-cmdk-bar">
+                    <Command size={14} />
+                    <span>Cerca o crea…</span>
+                    <kbd>⌘K</kbd>
+                  </div>
+                  <ul>
+                    <li className="is-on">Nuovo preventivo</li>
+                    <li>Apri Cliente Esempio</li>
+                    <li>Passa al tema scuro</li>
+                  </ul>
+                  <div className="lp-theme-toggle">
+                    <span>Tema</span>
+                    <i />
+                    <b>Scuro</b>
+                  </div>
+                </div>
                 <p className="lp-tile-foot">Palette comandi, bozza in un clic e tema scuro nell&apos;app.</p>
               </article>
 
@@ -416,11 +438,17 @@ export function Landing() {
                   </h3>
                   <p>P.IVA, Codice SDI e PEC sul cliente azienda. Totali al centesimo, regime per regime.</p>
                 </div>
-                <ul className="lp-chips" aria-label="Dati B2B e voci fiscali">
-                  {["P.IVA", "Codice SDI", "PEC", "IVA ordinaria", "Regime forfettario", "Ritenuta d'acconto", "Imposta di bollo"].map((chip) => (
-                    <li key={chip}>{chip}</li>
-                  ))}
-                </ul>
+                <div className="lp-fiscal-card" data-bento-ui="">
+                  <p>
+                    <span>Cliente</span>
+                    <b>Cliente Esempio Srl</b>
+                  </p>
+                  <ul className="lp-chips" aria-label="Dati B2B e voci fiscali">
+                    {["P.IVA 01234567890", "SDI M5UXCR1", "PEC amministrazione@cliente.it", "IVA ordinaria", "Regime forfettario", "Ritenuta d'acconto", "Imposta di bollo"].map((chip) => (
+                      <li key={chip}>{chip}</li>
+                    ))}
+                  </ul>
+                </div>
               </article>
 
               <article className="lp-tile is-blue is-notify" data-reveal="">
@@ -467,7 +495,7 @@ export function Landing() {
                 <span>03</span> Template
               </p>
               <h2 id="lp-tpl-title" className="lp-display" data-split="">
-                <Lines lines={[<><span className="lp-pill is-lime">11 template</span></>, "già pronti"]} />
+                <Lines lines={[<>Undici <em className="lp-serif">copertine</em></>, "già pronte"]} />
               </h2>
               <p className="lp-tpl-lead">
                 Starter e la prova includono Swiss Minimal e Studio Editorial. Pro ne include 5. Business tutti gli 11, anche i prossimi.
@@ -487,7 +515,7 @@ export function Landing() {
                   <span>04</span> Come funziona
                 </p>
                 <h2 id="lp-steps-title" className="lp-display" data-split="">
-                  <Lines lines={["Tre passi,", <>poi <span className="lp-pill is-violet">firmano</span></>]} />
+                  <Lines lines={["Tre passi,", <>poi <em className="lp-serif">firmano</em></>]} />
                 </h2>
               </div>
               <Squiggle className="lp-squiggle-steps" />
@@ -529,7 +557,7 @@ export function Landing() {
                 <span>05</span> Prezzi
               </p>
               <h2 id="lp-price-title" className="lp-display" data-split="">
-                <Lines lines={["Prezzi chiari,", <><span className="lp-pill is-lime">{LANDING_TRIAL}</span></>]} />
+                <Lines lines={["Prezzi chiari,", <><em className="lp-serif">{LANDING_TRIAL}</em></>]} />
               </h2>
             </div>
             <PricingPlans
@@ -554,7 +582,7 @@ export function Landing() {
                 <span>06</span> FAQ
               </p>
               <h2 id="lp-faq-title" className="lp-display is-sm" data-split="">
-                <Lines lines={["Domande", <><span className="lp-pill is-orange">frequenti</span></>]} />
+                <Lines lines={["Domande", <><em className="lp-serif">frequenti</em></>]} />
               </h2>
               <p className="lp-faq-lead">
                 Non trovi la risposta? Scrivici a <a href={`mailto:${LANDING_SUPPORT_EMAIL}`}>{LANDING_SUPPORT_EMAIL}</a>.
@@ -583,7 +611,7 @@ export function Landing() {
           <div className="lp-wrap lp-final-inner">
             <Sticker className="lp-sticker-final">Pronto in pochi minuti</Sticker>
             <h2 id="lp-final-title" className="lp-display is-xl" data-split="">
-              <Lines lines={["Il prossimo", <>preventivo <span className="lp-pill is-violet">convince</span></>]} />
+              <Lines lines={["Il prossimo", <>preventivo <em className="lp-serif">convince</em></>]} />
             </h2>
             <p>
               Prova CTRL® Quotes per {LANDING_TRIAL}, con i limiti del Piano Starter. Senza carta.
