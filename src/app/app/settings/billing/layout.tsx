@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { BillingNav } from "@/components/billing/billing-nav";
+import "@/styles/billing.css";
 import { currentPlanLabel, teamSeatLimitLabelFromCap, workspaceTeamSeatLimit } from "@/domain/plans";
 import { requireContext } from "@/server/context";
 import { loadBillingState } from "@/server/stripe/billing";

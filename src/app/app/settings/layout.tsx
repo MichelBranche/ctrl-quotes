@@ -1,5 +1,9 @@
 "use client";
 
+import "@/styles/settings-home.css";
+import "@/styles/settings-pages.css";
+import "@/styles/quote-doc.css";
+import "@/styles/payments.css";
 
 /**
  * Impostazioni: card home plus full-width sub-pages that build up and tear down (section-transition.tsx).

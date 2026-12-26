@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
 import localFont from "next/font/local";
-import { Toaster } from "sonner";
 import { Analytics } from "@vercel/analytics/next";
+import { AppToaster } from "@/components/shell/theme";
+import { themeBootScript } from "@/lib/theme";
 import "./globals.css";
 
 const inter = Inter({
@@ -34,10 +35,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="it" className={`${satoshi.variable} ${inter.variable} ${instrument.variable}`}>
+    <html lang="it" className={`${satoshi.variable} ${inter.variable} ${instrument.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body>
         {children}
-        <Toaster position="top-right" />
+        <AppToaster />
         <Analytics />
       </body>
     </html>

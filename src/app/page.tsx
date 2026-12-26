@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Landing } from "@/components/landing/landing";
 import { SITE_URL } from "@/domain/site";
+import "@/styles/landing.css";
 
 const title = "CTRL® Quotes · Preventivi che convincono";
 const description =

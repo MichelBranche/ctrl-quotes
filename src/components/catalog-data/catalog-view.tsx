@@ -11,8 +11,14 @@ import { CatalogEmptyWaves } from "@/components/catalog-data/catalog-empty-waves
 import { CatalogDetailPanel } from "@/components/catalog-data/catalog-detail";
 import { CatalogItemDialog } from "@/components/catalog-data/item-form";
 import { CategoriesDialog } from "@/components/catalog-data/categories-dialog";
+import { BulkBar, SelectBox } from "@/components/data/bulk-bar";
 import { Pagination, SearchBox, useHref } from "@/components/data/controls";
+import { DensityToggle, useTableDensity } from "@/components/data/table-density";
+import { useAction } from "@/components/data/use-action";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/overlays";
+import { HoldDelete } from "@/components/ui/destructive";
+import { deleteCatalogItemsAction } from "@/server/actions/catalog";
 import { catalogTypeLabel, formatPrice, type CatalogType } from "@/domain/catalog";
 import type { PriceMode, TaxProfile } from "@/domain/pricing";
 import { cn } from "@/lib/cn";
@@ -61,9 +67,18 @@ export function CatalogView({
 }) {
   const [creating, setCreating] = useState(false);
   const [managing, setManaging] = useState(false);
+  const [checked, setChecked] = useState<string[]>([]);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [density] = useTableDensity();
+  const { pending, run } = useAction();
   const href = useHref();
   const router = useRouter();
   const hasAny = list.workspaceTotal > 0;
+  const visibleIds = list.items.map((item) => item.id);
+  const selection = checked.filter((id) => visibleIds.includes(id));
+  const allChecked = visibleIds.length > 0 && selection.length === visibleIds.length;
+  const someChecked = selection.length > 0 && !allChecked;
+  const toggle = (id: string) => setChecked((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
 
   const m = useCardMotion();
   const { visit, leaving } = useSectionTransition();
@@ -159,11 +174,19 @@ export function CatalogView({
             >
               <Tags size={17} aria-hidden="true" />
             </button>
+            <DensityToggle />
             <SearchBox label="Cerca nel catalogo" placeholder="Cerca nel catalogo..." />
           </div>
         </motion.div>
 
-        <motion.section className="ct-list list-pane" variants={m.item} custom={dirs.list} aria-label="Elementi del catalogo">
+        <motion.section className="ct-list list-pane" variants={m.item} custom={dirs.list} aria-label="Elementi del catalogo" data-density={density}>
+          {selection.length > 0 && permissions.remove ? (
+            <BulkBar count={selection.length} singular="selezionato" plural="selezionati" onClear={() => setChecked([])}>
+              <Button variant="secondary" onClick={() => setBulkOpen(true)}>
+                <Trash2 size={16} aria-hidden="true" /> Elimina
+              </Button>
+            </BulkBar>
+          ) : null}
           {list.items.length === 0 ? (
             <div className="list-empty">
               <Boxes size={22} aria-hidden="true" />
@@ -180,7 +203,17 @@ export function CatalogView({
             </div>
           ) : (
             <div className="catalog-table">
-              <div className="catalog-head" aria-hidden="true">
+              <div className={cn("catalog-head", permissions.remove && "has-check")}>
+                {permissions.remove ? (
+                  <span className="catalog-check">
+                    <SelectBox
+                      label="Seleziona tutti gli elementi della pagina"
+                      checked={allChecked}
+                      indeterminate={someChecked}
+                      onChange={() => setChecked(allChecked ? [] : visibleIds)}
+                    />
+                  </span>
+                ) : null}
                 <span>Elemento</span>
                 <span>Categoria</span>
                 <span>Prezzo</span>
@@ -189,7 +222,12 @@ export function CatalogView({
                 {list.items.map((item) => {
                   const current = item.id === selectedId;
                   return (
-                    <li key={item.id} className="ct-row">
+                    <li key={item.id} className={cn("ct-row", permissions.remove && "has-check", selection.includes(item.id) && "is-checked")}>
+                      {permissions.remove ? (
+                        <span className="catalog-check">
+                          <SelectBox label={`Seleziona ${item.name}`} checked={selection.includes(item.id)} onChange={() => toggle(item.id)} />
+                        </span>
+                      ) : null}
                       <Link
                         href={href({ id: current ? null : item.id, azione: null })}
                         className="catalog-row"
@@ -314,6 +352,28 @@ export function CatalogView({
         defaults={defaults}
       />
       {permissions.categories ? <CategoriesDialog open={managing} onClose={() => setManaging(false)} categories={categories} /> : null}
+      <Dialog open={bulkOpen} title="Eliminare gli elementi selezionati?" onClose={() => setBulkOpen(false)}>
+        <p>
+          {selection.length === 1
+            ? "L'elemento selezionato sparirà dal catalogo. I preventivi già creati restano invariati."
+            : `${selection.length} elementi selezionati spariranno dal catalogo. I preventivi già creati restano invariati.`}
+          {" "}Le voci usate in un pacchetto restano protette.
+        </p>
+        <div className="dialog-actions">
+          <Button variant="secondary" onClick={() => setBulkOpen(false)} autoFocus>
+            Annulla
+          </Button>
+          <HoldDelete
+            disabled={pending || selection.length === 0}
+            onHold={() => {
+              run(() => deleteCatalogItemsAction(selection), () => {
+                setBulkOpen(false);
+                setChecked([]);
+              });
+            }}
+          />
+        </div>
+      </Dialog>
     </div>
   );
 }

@@ -24,6 +24,7 @@
   --cq-faint: #8e8e93;
   --cq-primary: var(--brand);
   --cq-on-primary: #ffffff;
+  --cq-hero-ink: #1a1a1e;
   --cq-accent: var(--brand);
   --cq-accent-bright: color-mix(in srgb, white 12%, var(--brand));
   --cq-accent-soft: color-mix(in srgb, var(--brand) 16%, white);

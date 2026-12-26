@@ -8,6 +8,7 @@ import { SectionTransitionProvider } from "@/components/motion/section-transitio
 import { AnchoredPopover } from "@/components/ui/anchored-popover";
 import { Drawer } from "@/components/ui/overlays";
 import { CommandPalette } from "@/components/shell/command-palette";
+import { ThemeSync, ThemeToggle } from "@/components/shell/theme";
 import { SideNav } from "@/components/shell/nav";
 import { BILLING_PATH, currentPlanLabel, trialDaysRemainingLabel } from "@/domain/plans";
 import { AccountAvatar } from "@/components/shell/account-avatar";
@@ -53,6 +54,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
     // One transition provider for the whole app: every view eases in on arrival (section-transition.tsx).
     // Nav links navigate immediately; the entrance never holds the click.
     <SectionTransitionProvider>
+      <ThemeSync />
       <div className={cn("shell", collapsed && "is-collapsed")}>
         <a className="skip-link visually-hidden" href="#content">
           {messages.skip}
@@ -158,6 +160,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
                   </div>
                 );
               })}
+              <ThemeToggle />
               <Link href="/app/workspace">{messages.shell.manageWorkspaces}</Link>
               <Link href="/onboarding">
                 <Plus size={16} aria-hidden="true" /> {messages.shell.newWorkspace}

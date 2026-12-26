@@ -68,7 +68,10 @@
 
 /* Grid view */
 .cl-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-.cl-tile { display: flex; flex-direction: column; border: 1px solid var(--cq-border); border-radius: 16px; background: var(--cq-surface); transition: border-color 120ms ease-out, box-shadow 120ms ease-out; }
+.cl-tile { position: relative; display: flex; flex-direction: column; border: 1px solid var(--cq-border); border-radius: 16px; background: var(--cq-surface); transition: border-color 120ms ease-out, box-shadow 120ms ease-out; }
+.cl-tile.is-checked { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--cq-surface)); }
+.cl-tile-check { position: absolute; top: 10px; right: 10px; z-index: 1; }
+.cl-grid-select { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--cq-muted); font-size: var(--cq-font-size-sm); font-weight: 600; }
 .cl-tile:hover { border-color: color-mix(in srgb, var(--brand) 35%, var(--cq-border)); box-shadow: var(--cq-shadow-sm); }
 .cl-tile.is-selected { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--cq-surface)); }
 .cl-tile-link { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 14px 8px; color: var(--cq-ink); text-decoration: none; min-width: 0; }

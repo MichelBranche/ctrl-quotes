@@ -35,7 +35,7 @@
 .st-art img { width: 100%; height: 100%; object-fit: cover; object-position: right bottom; transform-origin: right bottom; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
 
 /* Hero */
-.st-hero { display: flex; align-items: center; min-height: 220px; padding: 34px 40px; background: var(--cq-plan-hero); color: var(--cq-surface); }
+.st-hero { display: flex; align-items: center; min-height: 220px; padding: 34px 40px; background: var(--cq-plan-hero); color: var(--cq-on-primary); }
 /* Artwork anchored right at its own aspect ratio: never cropped or over-zoomed on ultra-wide screens; the dark
    card colour (same as the picture's background) extends to the left, the mask blends the seam. */
 .st-hero-art {
@@ -46,11 +46,11 @@
 .st-hero-art img { object-fit: cover; object-position: right center; }
 .st-hero-copy { max-width: 470px; }
 .st-hero h2 { margin: 0; font-size: clamp(28px, 2.4vw, 38px); line-height: 1.12; letter-spacing: -0.03em; font-weight: 600; }
-.st-hero p { margin: 12px 0 22px; font-size: var(--cq-font-size-lg); line-height: 1.5; color: color-mix(in srgb, var(--cq-surface) 85%, transparent); }
+.st-hero p { margin: 12px 0 22px; font-size: var(--cq-font-size-lg); line-height: 1.5; color: color-mix(in srgb, var(--cq-on-primary) 85%, transparent); }
 .st-btn-wrap { display: inline-flex; }
 .st-btn {
   display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; border-radius: 14px;
-  background: var(--cq-surface); color: var(--cq-ink); font-weight: 600; text-decoration: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  background: var(--cq-on-primary); color: var(--cq-hero-ink); font-weight: 600; text-decoration: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 .st-btn-arrow { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
 .st-btn:hover .st-btn-arrow { transform: translateX(3px); }
@@ -77,9 +77,9 @@
 .st-tile.is-grey .st-circle { background: color-mix(in srgb, var(--cq-plan-starter) 60%, var(--cq-surface)); }
 .st-art-lastre { right: -12%; bottom: -18%; width: 62%; height: 78%; opacity: 0.75; -webkit-mask-image: radial-gradient(closest-side, black 55%, transparent); mask-image: radial-gradient(closest-side, black 55%, transparent); }
 
-.st-tile.is-brand { background: var(--brand); color: var(--cq-surface); border-color: transparent; }
-.st-tile.is-brand .st-tile-body { color: color-mix(in srgb, var(--cq-surface) 90%, transparent); }
-.st-tile.is-brand .st-circle { background: color-mix(in srgb, var(--brand) 18%, var(--cq-surface)); color: var(--brand); }
+.st-tile.is-brand { background: var(--brand); color: var(--cq-on-primary); border-color: transparent; }
+.st-tile.is-brand .st-tile-body { color: color-mix(in srgb, var(--cq-on-primary) 90%, transparent); }
+.st-tile.is-brand .st-circle { background: color-mix(in srgb, var(--brand) 18%, var(--cq-on-primary)); color: var(--brand); }
 .st-art-sfere { inset: 0; }
 .st-art-sfere img { mix-blend-mode: luminosity; }
 

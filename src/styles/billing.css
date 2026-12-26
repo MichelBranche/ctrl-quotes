@@ -100,7 +100,7 @@
   gap: 24px;
   padding: 36px 34px 34px;
   background: var(--cq-plan-hero);
-  color: var(--cq-surface);
+  color: var(--cq-on-primary);
 }
 .bl-hero .bl-art img { object-fit: cover; object-position: right bottom; }
 .bl-hero-copy { max-width: 520px; }
@@ -111,7 +111,7 @@
   letter-spacing: -0.035em;
   font-weight: 600;
 }
-.bl-lead { margin: 0; max-width: 340px; font-size: var(--cq-font-size-lg); line-height: 1.5; color: color-mix(in srgb, var(--cq-surface) 84%, transparent); }
+.bl-lead { margin: 0; max-width: 340px; font-size: var(--cq-font-size-lg); line-height: 1.5; color: color-mix(in srgb, var(--cq-on-primary) 84%, transparent); }
 .bl-eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 
 .bl-btn-wrap { display: inline-flex; }
@@ -123,8 +123,8 @@
   padding: 0 22px;
   border: 0;
   border-radius: 14px;
-  background: var(--cq-surface);
-  color: var(--cq-ink);
+  background: var(--cq-on-primary);
+  color: var(--cq-hero-ink);
   font: inherit;
   font-size: var(--cq-font-size-lg);
   font-weight: 600;
@@ -168,7 +168,7 @@
 .bl-plan-title.is-large { font-size: clamp(26px, 2.2vw, 34px); }
 
 .bl-plan.is-starter { background: var(--cq-plan-starter); color: var(--cq-ink); }
-.bl-plan.is-pro { background: var(--brand); color: var(--cq-surface); }
+.bl-plan.is-pro { background: var(--brand); color: var(--cq-on-primary); }
 .bl-plan.is-pro .bl-art img { mix-blend-mode: luminosity; opacity: 0.95; }
 .bl-plan.is-business { background: var(--cq-plan-business); color: var(--cq-plan-business-ink); }
 .bl-plan.is-starter .bl-plan-line { color: var(--cq-ink-soft); }
@@ -193,7 +193,7 @@
   height: 20px;
   border-radius: 50%;
   background: var(--brand);
-  color: var(--cq-surface);
+  color: var(--cq-on-primary);
 }
 .bl-includes.is-business .bl-tick { background: var(--cq-plan-business); color: var(--cq-plan-business-ink); }
 .bl-dash { display: inline-grid; place-items: center; color: var(--cq-muted); }
@@ -304,14 +304,14 @@
 /* Hero actions: "Confronta i piani" + secondary "Hai un codice?" */
 .bl-hero-action { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .bl-btn.is-ghost {
-  background: color-mix(in srgb, var(--cq-surface) 10%, transparent);
-  color: var(--cq-surface);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cq-surface) 28%, transparent);
+  background: color-mix(in srgb, var(--cq-on-primary) 10%, transparent);
+  color: var(--cq-on-primary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cq-on-primary) 28%, transparent);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   transition: background-color 0.25s ease, box-shadow 0.25s ease;
 }
-.bl-btn.is-ghost:hover { background: color-mix(in srgb, var(--cq-surface) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cq-surface) 45%, transparent); }
+.bl-btn.is-ghost:hover { background: color-mix(in srgb, var(--cq-on-primary) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cq-on-primary) 45%, transparent); }
 .bl-btn-icon { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .bl-btn.is-ghost:hover .bl-btn-icon { transform: rotate(-12deg) scale(1.08); }
 
@@ -351,7 +351,7 @@
 .rd-error { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; overflow: hidden; color: var(--cq-danger); font-size: var(--cq-font-size-sm); font-weight: 500; }
 .rd-submit {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 50px; margin-top: 18px; border: 0; border-radius: 14px;
-  background: var(--brand); color: var(--cq-surface); font: inherit; font-size: var(--cq-font-size-lg); font-weight: 600; cursor: pointer;
+  background: var(--brand); color: var(--cq-on-primary); font: inherit; font-size: var(--cq-font-size-lg); font-weight: 600; cursor: pointer;
   box-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 30%, transparent); transition: transform 0.2s ease, box-shadow 0.25s ease, opacity 0.2s ease;
 }
 .rd-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 30px color-mix(in srgb, var(--brand) 36%, transparent); }

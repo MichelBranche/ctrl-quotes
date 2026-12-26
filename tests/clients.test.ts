@@ -4,6 +4,7 @@ import {
   addNote,
   createClient,
   deleteClient,
+  deleteClients,
   deleteContact,
   deleteNote,
   getClient,
@@ -136,5 +137,18 @@ describe("clienti", () => {
     const admin = await joinAs(db, alpha.workspaceId, "admin@example.com", "admin");
     expect((await deleteNote(db, admin, id, ownerNote.id)).ok).toBe(true);
     expect((await deleteClient(db, admin, id)).ok).toBe(true);
+  });
+
+  it("elimina in blocco i clienti del workspace e ignora gli id di un altro tenant", async () => {
+    const first = must(await createClient(db, alpha, { kind: "azienda", name: "Cliente Uno" })).id;
+    const second = must(await createClient(db, alpha, { kind: "privato", name: "Cliente Due" })).id;
+    const foreign = must(await createClient(db, beta, { kind: "azienda", name: "Cliente Beta" })).id;
+    const member = await joinAs(db, alpha.workspaceId, "membro-bulk@example.com", "member");
+    expect((await deleteClients(db, member, [first])).ok).toBe(false);
+    const result = must(await deleteClients(db, alpha, [first, second, foreign]));
+    expect(result.deleted).toBe(2);
+    expect(result.skipped).toBe(1);
+    expect(must(await listClients(db, alpha)).total).toBe(0);
+    expect((await getClient(db, beta, foreign)).ok).toBe(true);
   });
 });

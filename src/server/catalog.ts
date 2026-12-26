@@ -468,6 +468,31 @@ export async function deleteCatalogItem(
   return ok({ id: itemId });
 }
 
+/** Deletes several catalog items. Records used in a package are skipped, never force-removed. */
+export async function deleteCatalogItems(
+  db: AppDatabase,
+  actor: Actor,
+  itemIds: string[],
+): Promise<Result<{ deleted: number; skipped: number }>> {
+  const access = await authorize(db, actor, "catalog.delete");
+  if (!access.ok) return access;
+  const ids = [...new Set(itemIds.filter((value) => typeof value === "string" && value.length > 0 && value.length <= 64))].slice(0, 100);
+  if (ids.length === 0) return invalid("Seleziona almeno un elemento.");
+  let deleted = 0;
+  let skipped = 0;
+  for (const id of ids) {
+    const result = await deleteCatalogItem(db, actor, id);
+    if (result.ok) deleted += 1;
+    else skipped += 1;
+  }
+  if (deleted === 0) {
+    return skipped > 0
+      ? conflict("Nessun elemento eliminato. Le voci usate in un pacchetto restano protette.")
+      : invalid("Seleziona almeno un elemento.");
+  }
+  return ok({ deleted, skipped });
+}
+
 export async function listCategories(db: AppDatabase, actor: Actor): Promise<Result<Category[]>> {
   const access = await authorize(db, actor, "catalog.read");
   if (!access.ok) return access;

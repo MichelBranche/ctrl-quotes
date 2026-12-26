@@ -198,5 +198,15 @@ export default defineConfig({
         storageState: "e2e/.auth/state.json",
       },
     },
+    {
+      name: "fascia3-desktop",
+      dependencies: ["invio-mobile"],
+      testMatch: /fascia3\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: "e2e/.auth/state.json",
+      },
+    },
   ],
 });

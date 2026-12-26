@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import "@/styles/legal.css";
 
 const items = [
   { href: "/privacy", label: "Privacy" },

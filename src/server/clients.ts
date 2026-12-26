@@ -348,6 +348,27 @@ export async function deleteClient(db: AppDatabase, actor: Actor, clientId: stri
   return ok({ id: clientId });
 }
 
+/** Soft-deletes several clients in the actor's workspace. Ids from other tenants are ignored. */
+export async function deleteClients(
+  db: AppDatabase,
+  actor: Actor,
+  clientIds: string[],
+): Promise<Result<{ deleted: number; skipped: number }>> {
+  const access = await authorize(db, actor, "clients.delete");
+  if (!access.ok) return access;
+  const ids = [...new Set(clientIds.filter((value) => typeof value === "string" && value.length > 0 && value.length <= 64))].slice(0, 100);
+  if (ids.length === 0) return invalid("Seleziona almeno un cliente.");
+  let deleted = 0;
+  let skipped = 0;
+  for (const id of ids) {
+    const result = await deleteClient(db, actor, id);
+    if (result.ok) deleted += 1;
+    else skipped += 1;
+  }
+  if (deleted === 0) return notFound("Nessun cliente eliminato.");
+  return ok({ deleted, skipped });
+}
+
 async function touchClient(db: AppDatabase, workspaceId: string, clientId: string) {
   await db
     .update(clients)

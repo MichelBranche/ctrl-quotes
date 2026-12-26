@@ -5,6 +5,7 @@ import {
   createCatalogItem,
   createCategory,
   deleteCatalogItem,
+  deleteCatalogItems,
   deleteCategory,
   duplicateCatalogItem,
   renameCategory,
@@ -36,6 +37,20 @@ export async function deleteCatalogItemAction(itemId: unknown): Promise<ActionRe
   const result = await deleteCatalogItem(db, actor, id(itemId));
   if (result.ok) refresh();
   return toAction(result, "Elemento eliminato.");
+}
+
+export async function deleteCatalogItemsAction(itemIds: unknown): Promise<ActionResult<{ deleted: number; skipped: number }>> {
+  const { db, actor } = await requireContext();
+  const ids = Array.isArray(itemIds) ? itemIds.map(id) : [];
+  const result = await deleteCatalogItems(db, actor, ids);
+  if (result.ok) refresh();
+  const deleted = result.ok ? result.value.deleted : 0;
+  const skipped = result.ok ? result.value.skipped : 0;
+  const message =
+    skipped > 0
+      ? `${deleted} ${deleted === 1 ? "elemento eliminato" : "elementi eliminati"}. ${skipped} ${skipped === 1 ? "voce protetta è rimasta" : "voci protette sono rimaste"} in catalogo.`
+      : `${deleted} ${deleted === 1 ? "elemento eliminato" : "elementi eliminati"}.`;
+  return toAction(result, result.ok ? message : undefined);
 }
 
 export async function createCategoryAction(name: unknown): Promise<ActionResult<{ id: string }>> {
