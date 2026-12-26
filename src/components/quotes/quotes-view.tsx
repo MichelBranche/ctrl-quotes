@@ -64,7 +64,7 @@ function SortHead({
   const state = sortState(sort, column);
   const next = nextSort(sort, column);
   return (
-    <span className={cn(numeric && "num")} aria-sort={state}>
+    <span className={cn(numeric && "num", state !== "none" && "is-sorted")}>
       <Link className="quote-sort" href={href({ sort: next, page: null })} scroll={false} replace>
         {label}
         {state === "descending" ? <ArrowDown size={13} aria-hidden="true" /> : state === "ascending" ? <ArrowUp size={13} aria-hidden="true" /> : null}
