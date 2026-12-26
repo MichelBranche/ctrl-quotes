@@ -58,11 +58,9 @@ test.describe("ritorno all'Overview con transizione", () => {
 
   test("a riposo le ombre non sono tagliate (overflow visibile)", async ({ page }) => {
     await page.goto("/app/overview");
-    await page.waitForTimeout(800);
-    expect(await page.locator(".ov-stage").evaluate((el) => getComputedStyle(el).overflow)).toBe("visible");
+    await expect.poll(async () => page.locator(".ov-stage").evaluate((el) => getComputedStyle(el).overflow)).toBe("visible");
     await page.goto("/app/settings");
-    await page.waitForTimeout(800);
-    expect(await page.locator(".st-grid").evaluate((el) => getComputedStyle(el).overflow)).toBe("visible");
+    await expect.poll(async () => page.locator(".st-grid").evaluate((el) => getComputedStyle(el).overflow)).toBe("visible");
     for (const [path, stage] of [
       ["/app/quotes", ".qv-page"],
       ["/app/clients", ".clients-page"],
@@ -71,8 +69,7 @@ test.describe("ritorno all'Overview con transizione", () => {
       ["/app/quotes/new", ".wizard"],
     ] as const) {
       await page.goto(path);
-      await page.waitForTimeout(800);
-      expect(await page.locator(stage).evaluate((el) => getComputedStyle(el).overflow)).toBe("visible");
+      await expect.poll(async () => page.locator(stage).evaluate((el) => getComputedStyle(el).overflow)).toBe("visible");
     }
   });
 

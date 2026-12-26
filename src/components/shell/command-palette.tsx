@@ -241,7 +241,7 @@ export function CommandPalette({ canWrite }: { canWrite: boolean }) {
         onClick={openPalette}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label="Cerca o esegui un comando"
+        aria-label={`Cerca preventivi, clienti, servizi… ${apple ? "⌘K" : "Ctrl K"}`}
       >
         <Search size={16} aria-hidden="true" />
         <span className="tb-search-placeholder">Cerca preventivi, clienti, servizi…</span>
