@@ -262,7 +262,7 @@ const faqs = [
   },
   {
     q: "Posso usare il mio brand?",
-    a: "Sì. Carichi logo e colori nel Brand Kit e scegli tra i template già pronti: Bold Impact, Corporate Executive, Editorial Atelier, Studio Editorial e Swiss Minimal, inclusi in ogni piano. Ogni preventivo li usa in automatico.",
+    a: "Sì. Carichi logo e colori nel Brand Kit e scegli tra i template già pronti: Bold Impact, Corporate Executive, Editorial Atelier, Studio Editorial, Swiss Minimal, Monolith, Terra Forma, Voltage Grid, Botanical Editorial, Neon Orbit e Vulcano, inclusi in ogni piano. Ogni preventivo li usa in automatico.",
   },
   {
     q: "Posso lavorare con il mio team?",
@@ -278,10 +278,10 @@ const faqs = [
   },
 ];
 
-const templateOrder: TemplateKey[] = ["bold", "corporate", "editorial", "studio", "minimal"];
+const templateOrder: TemplateKey[] = ["bold", "corporate", "editorial", "studio", "minimal", "monolith", "terra", "voltage", "botanical", "neon", "vulcano"];
 
 const marqueeA = ["Preventivi interattivi", "PDF professionale", "Accettazione online", "IBAN", "PayPal", "Stripe", "Brand Kit", "Team"];
-const marqueeB = ["Bold Impact", "Corporate Executive", "Editorial Atelier", "Studio Editorial", "Swiss Minimal"];
+const marqueeB = ["Bold Impact", "Corporate Executive", "Editorial Atelier", "Studio Editorial", "Swiss Minimal", "Monolith", "Terra Forma", "Voltage Grid", "Botanical Editorial", "Neon Orbit", "Vulcano"];
 
 function Band({ items, tone, reverse = false }: { items: string[]; tone: "lime" | "orange"; reverse?: boolean }) {
   const row = (hidden: boolean) => (
@@ -647,11 +647,11 @@ export function Landing() {
                 <span>03</span> Template
               </p>
               <h2 id="lp-tpl-title" className="lp-display" data-split="">
-                <Lines lines={[<><span className="lp-pill is-lime">5+ template</span></>, "già pronti"]} />
+                <Lines lines={[<><span className="lp-pill is-lime">11 template</span></>, "già pronti"]} />
               </h2>
               <p className="lp-tpl-lead">
-                Zero impaginazione: scegli lo stile, il contenuto si adatta e logo e colori arrivano dal tuo Brand Kit. I cinque stili sono inclusi in ogni piano,
-                Starter compreso, e la libreria cresce: tanti altri in arrivo con il Piano Pro in su.
+                Zero impaginazione: scegli lo stile, il contenuto si adatta e logo e colori arrivano dal tuo Brand Kit. Gli undici stili sono inclusi in ogni piano,
+                Starter compreso.
               </p>
             </div>
             <div className="lp-tpl-fan">

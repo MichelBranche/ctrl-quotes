@@ -32,6 +32,7 @@ import { insertionIndex } from "@/domain/document-ops";
 import { blockLabel, starterBlock, type BlockType, type QuoteBlock } from "@/domain/quote-document";
 import { asTemplateKey, headlineTotal, type QuoteSnapshot } from "@/domain/quote-snapshot";
 import { templateIdFor } from "@/domain/templates";
+import { TemplateUnlockActions } from "@/components/templates/template-unlock";
 import { quoteStatusLabel, quoteStatusTone, sendLabel } from "@/domain/quote-status";
 import { createVersionAction, restoreVersionAction } from "@/server/actions/quotes";
 import type { ClientOption, QuotableItem, QuoteEditorData } from "@/server/quotes";
@@ -69,6 +70,7 @@ export function QuoteEditor({
   visuale: visualeEnabled = false,
   sending = false,
   textStyles = defaultTextStyles,
+  canPurchase = false,
 }: {
   data: QuoteEditorData;
   clients: ClientOption[];
@@ -82,6 +84,7 @@ export function QuoteEditor({
   sending?: boolean;
   /** Saved text styles of the workspace. */
   textStyles?: TextStyles;
+  canPurchase?: boolean;
 }) {
   const router = useRouter();
   const readOnly = !data.canEdit;
@@ -107,6 +110,7 @@ export function QuoteEditor({
   const versionAction = useAction();
   const restoreAction = useAction();
   const [sendOpen, setSendOpen] = useState(false);
+  const [previewTemplateId, setPreviewTemplateId] = useState(templateIdOf(data.quote.templateKey));
 
   const fiscal = data.snapshot.fiscal;
   const changeBlock = (block: QuoteBlock) => run({ kind: "replaceBlock", block }, { group: `block:${block.id}` });
@@ -117,7 +121,13 @@ export function QuoteEditor({
     ...(meta.clientId && !client && data.snapshot.client ? [{ value: meta.clientId, label: `${data.snapshot.client.name} (archiviato)` }] : []),
     ...clients.map((entry) => ({ value: entry.id, label: entry.name })),
   ];
-  const templateKey = asTemplateKey(templates.find((template) => template.id === meta.templateId)?.key);
+  const previewTemplate = templates.find((template) => template.id === previewTemplateId) ?? templates.find((template) => template.id === meta.templateId);
+  const templateKey = asTemplateKey(previewTemplate?.key);
+  const chooseTemplate = (templateId: string) => {
+    setPreviewTemplateId(templateId);
+    const row = templates.find((template) => template.id === templateId);
+    if (!row?.locked) changeMeta({ templateId });
+  };
 
   const snapshot: QuoteSnapshot = useMemo(
     () => ({
@@ -332,7 +342,7 @@ export function QuoteEditor({
                       <label htmlFor="ve-valid-until">Valido fino al</label>
                       <input id="ve-valid-until" type="date" value={meta.validUntil ?? ""} onChange={(event) => changeMeta({ validUntil: event.target.value || null })} />
                     </div>
-                    <SelectField label="Template" value={meta.templateId} options={templates.map((template) => ({ value: template.id, label: template.name }))} onChange={(event) => changeMeta({ templateId: event.target.value })} />
+                    <SelectField label="Template" value={previewTemplateId} options={templates.map((template) => ({ value: template.id, label: template.locked ? `${template.name} · Sblocca 2 €` : template.name }))} onChange={(event) => chooseTemplate(event.target.value)} />
                   </div>
                   {fiscal.taxProfile === "ordinario" ? (
                     <PercentInput label="Ritenuta d'acconto (informativa)" bp={document.withholdingBp} max={5000} onBp={(bp) => run({ kind: "setWithholding", bp }, { group: "withholding" })} />
@@ -364,14 +374,14 @@ export function QuoteEditor({
                 onOpenDetails={openContent}
                 brandFonts={{ heading: data.snapshot.brand.fontHeading, body: data.snapshot.brand.fontBody }}
                 templates={templates}
-                templateId={meta.templateId}
+                templateId={previewTemplateId}
                 templateKey={templateKey}
                 document={document}
                 brandName={data.snapshot.issuer.displayName}
                 brandAccent={data.snapshot.brand.colorSecondary}
                 logoUrl={logoUrl}
                 readOnly={readOnly}
-                onTemplate={(templateId) => changeMeta({ templateId })}
+                onTemplate={chooseTemplate}
                 onStyle={(style) => run({ kind: "setStyle", style }, { group: "style" })}
               />
             }
@@ -449,14 +459,14 @@ export function QuoteEditor({
               </section>
               <StylePanel
                 templates={templates}
-                templateId={meta.templateId}
+                templateId={previewTemplateId}
                 templateKey={templateKey}
                 document={document}
                 brandName={data.snapshot.issuer.displayName}
                 brandAccent={data.snapshot.brand.colorSecondary}
                 logoUrl={logoUrl}
                 readOnly={readOnly}
-                onTemplate={(templateId) => changeMeta({ templateId })}
+                onTemplate={chooseTemplate}
                 onStyle={(style) => run({ kind: "setStyle", style }, { group: "style" })}
               />
             </div>
@@ -474,6 +484,7 @@ export function QuoteEditor({
                   <span className="muted small">Totale</span> <strong>{headlineTotal(totals)}</strong>
                 </span>
               </div>
+              {previewTemplate?.locked ? <TemplateUnlockActions template={previewTemplate} canPurchase={canPurchase} /> : null}
               <div ref={previewRef} className={cn("preview-scroll", device === "mobile" && "is-mobile")} tabIndex={0} role="region" aria-label="Documento in anteprima">
                 <QuoteDocumentView snapshot={snapshot} logoSrc={logoUrl} watermark="Bozza" activeBlockId={selectedId} layout={device === "mobile" ? "flow" : "sheet"} imagePlaceholder={imagePlaceholder} acceptance={data.acceptance} />
               </div>
@@ -498,7 +509,7 @@ export function QuoteEditor({
               <input id="valid-until" type="date" value={meta.validUntil ?? ""} onChange={(event) => changeMeta({ validUntil: event.target.value || null })} />
               <span className="field-hint">Dopo questa data il preventivo non sarà più accettabile, quando arriverà la pubblicazione.</span>
             </div>
-            <SelectField label="Template" value={meta.templateId} options={templates.map((template) => ({ value: template.id, label: template.name }))} onChange={(event) => changeMeta({ templateId: event.target.value })} />
+            <SelectField label="Template" value={previewTemplateId} options={templates.map((template) => ({ value: template.id, label: template.locked ? `${template.name} · Sblocca 2 €` : template.name }))} onChange={(event) => chooseTemplate(event.target.value)} />
             {fiscal.taxProfile === "ordinario" ? (
               <PercentInput
                 label="Ritenuta d'acconto (informativa)"

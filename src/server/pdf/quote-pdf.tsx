@@ -60,6 +60,37 @@ function registerFonts() {
       { src: path.join(fontDir, "archivo-black-latin-400-normal.woff"), fontWeight: 400, fontStyle: "italic" },
     ],
   });
+  Font.register({
+    family: "CQAnton",
+    fonts: [
+      { src: path.join(fontDir, "anton-latin-400-normal.ttf"), fontWeight: 400 },
+      { src: path.join(fontDir, "anton-latin-400-normal.ttf"), fontWeight: 400, fontStyle: "italic" },
+    ],
+  });
+  Font.register({
+    family: "CQPlex",
+    fonts: [400, 500, 600].map((weight) => ({ src: path.join(fontDir, `ibm-plex-mono-latin-${weight}-normal.ttf`), fontWeight: weight })),
+  });
+  Font.register({
+    family: "CQBaskerville",
+    fonts: [
+      { src: path.join(fontDir, "libre-baskerville-latin-400-normal.ttf"), fontWeight: 400 },
+      { src: path.join(fontDir, "libre-baskerville-latin-700-normal.ttf"), fontWeight: 700 },
+      { src: path.join(fontDir, "libre-baskerville-latin-400-italic.ttf"), fontWeight: 400, fontStyle: "italic" },
+    ],
+  });
+  Font.register({
+    family: "CQManrope",
+    fonts: [400, 500, 600, 700, 800].map((weight) => ({ src: path.join(fontDir, `manrope-latin-${weight}-normal.ttf`), fontWeight: weight })),
+  });
+  Font.register({
+    family: "CQPlayfair",
+    fonts: [
+      ...[400, 500, 600, 700].map((weight) => ({ src: path.join(fontDir, `playfair-display-latin-${weight}-normal.ttf`), fontWeight: weight })),
+      { src: path.join(fontDir, "playfair-display-latin-400-italic.ttf"), fontWeight: 400, fontStyle: "italic" as const },
+      { src: path.join(fontDir, "playfair-display-latin-500-italic.ttf"), fontWeight: 500, fontStyle: "italic" as const },
+    ],
+  });
   // Italian text is not hyphenated by the PDF engine: words wrap whole.
   Font.registerHyphenationCallback((word) => [word]);
   registered = true;

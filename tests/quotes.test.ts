@@ -23,6 +23,7 @@ import {
 import { saveBrand, saveFiscal, saveNumbering, setLogo } from "@/server/settings";
 import { createTestDb } from "./helpers/db";
 import { joinAs, ownerWithWorkspace } from "./helpers/actors";
+import { grantProPlan } from "./helpers/plans";
 
 function must<T>(result: { ok: true; value: T } | { ok: false; message: string }): T {
   if (!result.ok) throw new Error(result.message);
@@ -164,6 +165,7 @@ describe("motore preventivi", () => {
     const document = structuredClone(editor.document);
     const services = document.blocks.find((block) => block.type === "services");
     if (services?.type === "services") services.items.push(line({ unitPriceCents: 50000 }));
+    await grantProPlan(db, alpha.workspaceId);
     const payload = { revision: editor.revision, title: "Redesign completo", clientId, templateId: "tpl_bold", validUntil: "2026-12-31", document, totals: { fake: 1 } };
     const saved = must(await saveDraft(db, alpha, id, payload));
     expect(saved.revision).toBe(editor.revision + 1);
@@ -252,6 +254,7 @@ describe("motore preventivi", () => {
     must(await saveBrand(db, alpha, { companyName: "Nome cambiato", colorPrimary: "#222222", colorSecondary: "#7C3AED", colorBackground: "#F4F2FF", fontHeading: "Inter", fontBody: "Inter" }));
     const changed = structuredClone(editor.document);
     changed.blocks = changed.blocks.filter((block) => block.type !== "services");
+    await grantProPlan(db, alpha.workspaceId);
     must(await saveDraft(db, alpha, id, { revision: editor.revision, title: "Titolo nuovo", clientId, templateId: "tpl_corporate", validUntil: null, document: changed }));
     const v2 = must(await createVersion(db, alpha, id, editor.revision + 1));
     expect(v2.versionNo).toBe(2);
@@ -313,7 +316,7 @@ describe("motore preventivi", () => {
     expect((await uploadQuoteImage(db, alpha, id, { bytes: tinyPng, filename: "a.png" })).ok).toBe(true);
   });
 
-  it("genera un PDF vettoriale per ognuno dei cinque template", async () => {
+  it("genera un PDF vettoriale per ognuno degli undici template", async () => {
     must(await saveFiscal(db, alpha, { taxProfile: "ordinario", defaultTaxRateBp: 2200, defaultPriceMode: "net", stampDutyNote: true }));
     must(await setLogo(db, alpha, { bytes: tinyPng, filename: "logo.png" }));
     const { id } = await newQuote();
@@ -323,7 +326,7 @@ describe("motore preventivi", () => {
       expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
       expect(pdf.length).toBeGreaterThan(3000);
     }
-  }, 60_000);
+  }, 120_000);
 
   it("copia da catalogo crea righe complete", () => {
     const copied = lineFromCatalog({ id: "c1", name: "Hosting", description: null, unit: "mese", unitPriceCents: 2500, priceMode: "net", taxRateBp: 2200, taxNature: null, billing: "mensile", periods: 12 });

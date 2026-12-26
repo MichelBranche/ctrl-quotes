@@ -332,6 +332,10 @@ dialog:modal:not(.drawer) { margin: auto; }
 .template-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 12px 14px; }
 .template-foot > :last-child { margin-left: auto; }
 .template-foot strong { flex: 1; }
+.template-lock-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--cq-surface-sunken); color: var(--cq-ink); font-size: 12px; font-weight: 650; }
+.template-lock-badge.is-open { background: var(--cq-success-bg); color: var(--cq-success); }
+.template-unlock { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.wizard-template .template-lock-badge, .style-option .template-lock-badge { margin-top: 4px; }
 .swatches { display: inline-flex; gap: 4px; }
 .swatches i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(16, 15, 20, 0.12); }
 .template-detail { display: flex; flex-direction: column; gap: 14px; padding: 20px; position: sticky; top: 16px; }

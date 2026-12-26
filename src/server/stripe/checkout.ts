@@ -1,7 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import type { AppDatabase } from "@/db/client";
-import { subscriptions, user } from "@/db/schema";
+import { subscriptions, templates, user } from "@/db/schema";
 import { createId } from "@/domain/ids";
 import { BILLING_PATH, isBillingInterval, stripeSubscriptionTrialEnd, type BillingInterval } from "@/domain/plans";
 import { loadWorkspaceEntitlement } from "@/server/entitlement";
@@ -10,6 +10,14 @@ import { authorize, invalid, type Actor, type Result } from "@/server/access";
 import { writeAuditLog } from "@/server/audit";
 import { createRateLimiter, rateRules } from "@/server/rate-limit";
 import { getStripe, resolvePriceId, stripeAppMetadata, stripeConfigured, vatTaxRateId } from "@/server/stripe/client";
+import {
+  TEMPLATE_UNLOCK_AMOUNT_CENTS,
+  TEMPLATE_UNLOCK_CURRENCY,
+  TEMPLATE_UNLOCK_KIND,
+} from "@/domain/template-entitlements";
+import { templateInfo, templateKeys, type TemplateKey } from "@/domain/templates";
+import { assertTemplateUsable, templateKeyFromId } from "@/server/template-access";
+import { applyTemplateUnlockSession } from "@/server/stripe/webhook";
 
 export async function createCheckoutSession(
   db: AppDatabase,
@@ -83,6 +91,90 @@ async function subscriptionDataForCheckout(
     if (trialEnd) data.trial_end = trialEnd;
   }
   return data;
+}
+
+export async function createTemplateUnlockCheckout(
+  db: AppDatabase,
+  actor: Actor,
+  templateId: string,
+  origin: string,
+  env: Record<string, string | undefined> = process.env,
+): Promise<Result<{ url: string }>> {
+  const access = await authorize(db, actor, "billing.manage");
+  if (!access.ok) return access;
+  if (!stripeConfigured(env)) return invalid("I pagamenti non sono ancora attivi.");
+
+  const limited = await createRateLimiter(db, env).hit(rateRules.checkout, actor.userId);
+  if (!limited.ok) return invalid("Hai aperto troppe sessioni di pagamento. Riprova tra qualche minuto.");
+
+  const [template] = await db.select({ id: templates.id, key: templates.key }).from(templates).where(eq(templates.id, templateId)).limit(1);
+  if (!template) return invalid("Template non trovato.");
+  const key = await templateKeyFromId(db, template.id);
+  if (!key || !(templateKeys as readonly string[]).includes(key)) return invalid("Template non trovato.");
+
+  const already = await assertTemplateUsable(db, access.value, template.id);
+  if (already.ok) return invalid("Questo template è già disponibile per il workspace.");
+
+  const stripe = getStripe(env);
+  const customerId = await ensureCustomer(db, stripe, actor, access.value.name, env);
+  const base = origin.replace(/\/$/, "");
+  const name = templateInfo[key as TemplateKey].name;
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    customer: customerId,
+    client_reference_id: actor.workspaceId,
+    success_url: `${base}/app/templates?unlock=success&session_id={CHECKOUT_SESSION_ID}&t=${key}`,
+    cancel_url: `${base}/app/templates?unlock=cancel&t=${key}`,
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: TEMPLATE_UNLOCK_CURRENCY,
+          unit_amount: TEMPLATE_UNLOCK_AMOUNT_CENTS,
+          product_data: { name: `Sblocco template ${name}` },
+        },
+      },
+    ],
+    metadata: stripeAppMetadata({
+      workspace_id: actor.workspaceId,
+      kind: TEMPLATE_UNLOCK_KIND,
+      template_id: template.id,
+      template_key: key,
+    }),
+  });
+  if (!session.url) return invalid("Stripe non ha restituito un indirizzo di pagamento. Riprova.");
+
+  await writeAuditLog(db, {
+    workspaceId: actor.workspaceId,
+    actorUserId: actor.userId,
+    action: "billing.template_unlock_started",
+    entityType: "template",
+    entityId: template.id,
+    meta: { templateKey: key, amountCents: TEMPLATE_UNLOCK_AMOUNT_CENTS },
+  });
+
+  return { ok: true, value: { url: session.url } };
+}
+
+/** After Checkout returns, unlock immediately if the webhook has not landed yet. */
+export async function confirmTemplateUnlockCheckout(
+  db: AppDatabase,
+  actor: Actor,
+  sessionId: string,
+  env: Record<string, string | undefined> = process.env,
+): Promise<Result<{ unlocked: boolean }>> {
+  const access = await authorize(db, actor, "billing.manage");
+  if (!access.ok) return access;
+  if (!stripeConfigured(env)) return invalid("I pagamenti non sono ancora attivi.");
+  if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return invalid("Sessione di pagamento non valida.");
+
+  const stripe = getStripe(env);
+  const session = await stripe.checkout.sessions.retrieve(sessionId);
+  const workspaceId = session.metadata?.workspace_id ?? session.client_reference_id;
+  if (workspaceId !== actor.workspaceId) return invalid("Questa sessione non appartiene al workspace.");
+  const result = await applyTemplateUnlockSession(db, session as unknown as Record<string, unknown>);
+  if (!result.workspaceId) return invalid("Il pagamento non ha sbloccato il template. Riprova tra poco.");
+  return { ok: true, value: { unlocked: true } };
 }
 
 export async function createPortalSession(

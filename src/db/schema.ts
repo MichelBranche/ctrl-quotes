@@ -390,6 +390,27 @@ export const templates = sqliteTable("templates", {
   createdAt: timestamp("created_at").notNull(),
 });
 
+/** Permanent single-template unlocks bought for €2. One row per workspace and template. */
+export const workspaceTemplateUnlocks = sqliteTable(
+  "workspace_template_unlocks",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    templateId: text("template_id")
+      .notNull()
+      .references(() => templates.id),
+    stripeSessionId: text("stripe_session_id").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    unlockedAt: timestamp("unlocked_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("workspace_template_unlocks_workspace_template_uq").on(table.workspaceId, table.templateId),
+    index("workspace_template_unlocks_session_idx").on(table.stripeSessionId),
+  ],
+);
+
 export const templatePresets = sqliteTable(
   "template_presets",
   {
@@ -1056,6 +1077,7 @@ export const schema = {
   catalogPackageItems,
   brandKits,
   templates,
+  workspaceTemplateUnlocks,
   templatePresets,
   quotes,
   quoteDrafts,

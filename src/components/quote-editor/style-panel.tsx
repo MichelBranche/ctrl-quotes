@@ -11,6 +11,7 @@ import { contrastRatio } from "@/domain/brand";
 import type { DocumentStyle, QuoteDocument } from "@/domain/quote-document";
 import { photoOptionFor, photoUrl, templateInfo, type TemplateKey } from "@/domain/templates";
 import type { TemplateRow } from "@/server/templates";
+import { TemplateLockBadge } from "@/components/templates/template-unlock";
 import { cn } from "@/lib/cn";
 
 const hex = /^#[0-9A-Fa-f]{6}$/;
@@ -75,6 +76,7 @@ export function StylePanel({
               {template.id === templateId ? <Check size={13} aria-hidden="true" /> : null}
               {template.name}
             </span>
+            <TemplateLockBadge template={template} />
           </button>
         ))}
       </div>

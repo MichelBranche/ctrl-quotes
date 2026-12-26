@@ -15,6 +15,11 @@ const families: Record<string, string> = {
   CQCormorant: '"CQ Cormorant", "Cormorant Garamond", Georgia, serif',
   CQFigures: '"CQ Figures", "Instrument Serif", Georgia, serif',
   CQArchivo: '"CQ Archivo", "Archivo Black", "CQ Inter", sans-serif',
+  CQAnton: '"CQ Anton", Anton, Impact, sans-serif',
+  CQPlex: '"CQ Plex", "IBM Plex Mono", ui-monospace, monospace',
+  CQBaskerville: '"CQ Baskerville", "Libre Baskerville", Georgia, serif',
+  CQManrope: '"CQ Manrope", Manrope, "CQ Inter", sans-serif',
+  CQPlayfair: '"CQ Playfair", "Playfair Display", Georgia, serif',
 };
 
 export function toCss(input: Style): CSSProperties {

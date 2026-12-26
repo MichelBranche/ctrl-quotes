@@ -67,10 +67,10 @@ Non attivare `ENABLE_COMPONENT_CATALOG` né `ENABLE_DEV_MAILBOX` su Vercel: le r
 
 ## Template premium
 
-- Cinque template su tre pagine A4: **Swiss Minimal** (`minimal`), **Studio Editorial** (`studio`), **Editorial Atelier** (`editorial`), **Corporate Executive** (`corporate`), **Bold Impact** (`bold`). Nomi e descrizioni vivono nel codice (`src/domain/templates.ts`).
+- Undici template su pagine A4: **Swiss Minimal** (`minimal`), **Studio Editorial** (`studio`), **Editorial Atelier** (`editorial`), **Corporate Executive** (`corporate`), **Bold Impact** (`bold`), **Monolith** (`monolith`), **Terra Forma** (`terra`), **Voltage Grid** (`voltage`), **Botanical Editorial** (`botanical`), **Neon Orbit** (`neon`), **Vulcano** (`vulcano`). Nomi e descrizioni vivono nel codice (`src/domain/templates.ts`).
 - Un solo sorgente per template (`src/components/quote-render/templates/`) disegnato con un kit comune: `webKit` per anteprima ed editor, `pdfKit` per il PDF vettoriale. Le animazioni esistono solo sul web e rispettano `prefers-reduced-motion`.
 - Per ogni preventivo: foto di copertina tra quelle del template (o la foto caricata), colore d'accento del template, del Brand Kit o personalizzato, con verifica del contrasto. L'arco di Bold è un SVG che segue l'accento.
-- Font liberi incorporati con licenza OFL: Inter, Cormorant Garamond, Archivo Black, Instrument Serif (cifre).
+- Font liberi incorporati con licenza OFL: Inter, Cormorant Garamond, Archivo Black, Instrument Serif (cifre), Anton, IBM Plex Mono, Libre Baskerville, Manrope, Playfair Display.
 - Le miniature della libreria e dell'editor sono render veri con contenuti di esempio e il nome e il logo del workspace.
 - Migrazione additiva `drizzle/0003_template_premium.sql`: aggiunge solo `tpl_studio`. Le chiavi esistenti restano, quindi i preventivi già salvati si aprono con il nuovo stile del template corrispondente.
 - QA: `/dev/templates?t=<chiave>` (solo con `ENABLE_COMPONENT_CATALOG=1`, mai su Vercel) mostra il preventivo di esempio per controllare il layout mobile. `scripts/qa-compare.py` affianca le pagine PDF ai mockup.

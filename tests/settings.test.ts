@@ -17,6 +17,7 @@ import { changeMemberRole, listMembers, removeMember } from "@/server/team";
 import { listTemplates, setDefaultTemplate, toggleFavorite } from "@/server/templates";
 import { createTestDb } from "./helpers/db";
 import { joinAs, ownerWithWorkspace } from "./helpers/actors";
+import { grantProPlan } from "./helpers/plans";
 
 function must<T>(result: { ok: true; value: T } | { ok: false; message: string }): T {
   if (!result.ok) throw new Error(result.message);
@@ -136,12 +137,13 @@ describe("impostazioni, brand kit, template e team", () => {
     expect((await setLogo(db, member, { bytes: png, filename: "x.png" })).ok).toBe(false);
   });
 
-  it("elenca i cinque template, salva preferiti e predefinito per workspace", async () => {
+  it("elenca gli undici template, salva preferiti e predefinito per workspace", async () => {
     const list = must(await listTemplates(db, alpha));
-    expect(list.map((template) => template.key)).toEqual(["minimal", "studio", "editorial", "corporate", "bold"]);
-    expect(list.map((template) => template.name)).toEqual(["Swiss Minimal", "Studio Editorial", "Editorial Atelier", "Corporate Executive", "Bold Impact"]);
+    expect(list.map((template) => template.key)).toEqual(["minimal", "studio", "editorial", "corporate", "bold", "monolith", "terra", "voltage", "botanical", "neon", "vulcano"]);
+    expect(list.map((template) => template.name)).toEqual(["Swiss Minimal", "Studio Editorial", "Editorial Atelier", "Corporate Executive", "Bold Impact", "Monolith", "Terra Forma", "Voltage Grid", "Botanical Editorial", "Neon Orbit", "Vulcano"]);
     expect(list.find((template) => template.isDefault)?.key).toBe("minimal");
     expect(must(await toggleFavorite(db, alpha, "tpl_bold")).favorite).toBe(true);
+    await grantProPlan(db, alpha.workspaceId);
     must(await setDefaultTemplate(db, alpha, "tpl_editorial"));
     const after = must(await listTemplates(db, alpha));
     expect(after.find((template) => template.isDefault)?.key).toBe("editorial");

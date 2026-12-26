@@ -514,7 +514,7 @@ export function buildModel(source: QuoteSnapshot, resources: Resources, numberin
   let counter = numbering === "fromCover" && coverBlock ? 1 : 0;
   const sections: Section[] = [];
   // Images never take a number; in Corporate and Bold the highlights card belongs to the intro.
-  const quiet = new Set<Section["kind"]>(key === "corporate" || key === "bold" ? ["image", "highlights"] : ["image"]);
+  const quiet = new Set<Section["kind"]>(key === "corporate" || key === "bold" || key === "voltage" ? ["image", "highlights"] : ["image"]);
   // Columns are numbered in reading order, left to right, like any other section.
   const placed: Array<{ section: Section; col: QuoteBlock["col"] }> = [];
   for (const block of rest) {

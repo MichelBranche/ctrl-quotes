@@ -25,7 +25,7 @@ type Props = {
   workspaceName: string;
   brand: { companyName: string; colorPrimary: string; hasLogo: boolean; logoSrc: string | null };
   reusable: ReusableBrand[];
-  templates: Array<{ key: string; name: string; description: string; accent: string }>;
+  templates: Array<{ key: string; name: string; description: string; accent: string; locked: boolean }>;
 };
 
 export function SetupFlow({ step: initialStep, workspaceName, brand, reusable, templates }: Props) {
@@ -199,11 +199,12 @@ export function SetupFlow({ step: initialStep, workspaceName, brand, reusable, t
                     <span className="ob-swatch" style={{ background: item.accent }} />
                     <strong>{item.name}</strong>
                     <span>{item.description}</span>
+                    {item.locked ? <span className="muted small">Sblocca · 2 € · anteprima dopo l&apos;accesso</span> : null}
                   </label>
                 ))}
               </div>
               <div className="ob-actions">
-                <button type="submit" className="btn-primary" disabled={pending}>
+                <button type="submit" className="btn-primary" disabled={pending || Boolean(templates.find((item) => item.key === templateKey)?.locked)}>
                   Continua
                 </button>
               </div>

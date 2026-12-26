@@ -3,7 +3,7 @@ import type { QuoteSnapshot } from "@/domain/quote-snapshot";
 import type { TemplateKey } from "@/domain/templates";
 
 /**
- * Sample content of the five reference mockups ("Studio Esempio", "Cliente Esempio").
+ * Sample content of the reference mockups ("Studio Esempio", "Cliente Esempio").
  * Clearly fictitious placeholder data: used for gallery thumbnails (with the user's own brand name
  * and logo on top) and for the render tests. Never saved into a real quote.
  */
@@ -38,6 +38,12 @@ export const demoServices = () => [
   line("Manutenzione e assistenza", "Aggiornamenti, backup e assistenza.", 150, "mensile"),
 ];
 
+const voltageHighlights = [
+  { icon: "performance" as const, title: "Performance", body: "Un sito veloce, stabile e scalabile." },
+  { icon: "control" as const, title: "Controllo", body: "Contenuti semplici da gestire." },
+  { icon: "results" as const, title: "Risultati", body: "Più visibilità e richieste di contatto." },
+];
+
 const highlights: Record<TemplateKey, Array<{ icon: "visibility" | "contacts" | "value" | "performance" | "control" | "results"; title: string; body: string }>> = {
   minimal: [],
   studio: [],
@@ -52,6 +58,12 @@ const highlights: Record<TemplateKey, Array<{ icon: "visibility" | "contacts" | 
     { icon: "control", title: "Più controllo", body: "Contenuti semplici da gestire in autonomia." },
     { icon: "results", title: "Più risultati", body: "Un'esperienza chiara che genera contatti." },
   ],
+  monolith: [],
+  terra: [],
+  voltage: voltageHighlights,
+  botanical: [],
+  neon: [],
+  vulcano: [],
 };
 
 const leads: Record<TemplateKey, string> = {
@@ -60,6 +72,12 @@ const leads: Record<TemplateKey, string> = {
   editorial: "Un nuovo sito web per valorizzare la vostra identità.",
   corporate: "",
   bold: "Un nuovo sito web per far crescere il vostro business.",
+  monolith: "",
+  terra: "",
+  voltage: "",
+  botanical: "",
+  neon: "",
+  vulcano: "",
 };
 
 const bodies: Record<TemplateKey, string> = {
@@ -72,6 +90,12 @@ const bodies: Record<TemplateKey, string> = {
   corporate:
     "Proponiamo la progettazione e realizzazione del nuovo sito web di Cliente Esempio, con l'obiettivo di rafforzare la presenza online, migliorare la comunicazione del brand e generare nuove opportunità di contatto e business.",
   bold: "Progettiamo e realizziamo un sito web moderno, veloce e orientato ai vostri obiettivi di comunicazione, acquisizione e crescita del business.",
+  monolith: "Progettiamo e realizziamo un sito moderno, veloce e orientato ai tuoi obiettivi di comunicazione e crescita.",
+  terra: "Progettiamo e realizziamo un sito moderno, veloce e orientato ai tuoi obiettivi di comunicazione e crescita.",
+  voltage: "Progettazione e realizzazione di un sito web moderno, veloce e orientato alla crescita del business.",
+  botanical: "Progettiamo e realizziamo un sito moderno, veloce e orientato ai tuoi obiettivi di comunicazione e crescita.",
+  neon: "Progettiamo e realizziamo un sito moderno, veloce e orientato ai tuoi obiettivi di comunicazione e crescita.",
+  vulcano: "Progettiamo e realizziamo un sito moderno, veloce e orientato ai tuoi obiettivi di comunicazione e crescita.",
 };
 
 const taglines: Record<TemplateKey, string> = {
@@ -80,6 +104,20 @@ const taglines: Record<TemplateKey, string> = {
   editorial: "",
   corporate: "Progettazione, sviluppo e lancio\ndel nuovo sito web aziendale.",
   bold: "",
+  monolith: "",
+  terra: "Progettazione, sviluppo e lancio del nuovo sito aziendale.",
+  voltage: "Progettazione, sviluppo e lancio del nuovo sito aziendale.",
+  botanical: "",
+  neon: "",
+  vulcano: "Progettazione, sviluppo e lancio del nuovo sito web aziendale.",
+};
+
+const projects: Partial<Record<TemplateKey, string>> = {
+  corporate: "Sito web aziendale",
+  bold: "Sito web aziendale",
+  terra: "Sito web aziendale",
+  neon: "Sito web aziendale",
+  vulcano: "Sito web aziendale",
 };
 
 export function demoDocument(template: TemplateKey, overrides: { services?: QuoteLine[]; title?: string } = {}): QuoteDocument {
@@ -89,11 +127,11 @@ export function demoDocument(template: TemplateKey, overrides: { services?: Quot
     withholdingBp: 0,
     style: { accent: "template", photos: {} },
     blocks: [
-      { id: "b-cover", type: "cover", title: overrides.title ?? "Nuovo Sito Web", subtitle: "Proposta per Cliente Esempio", tagline: taglines[template], project: template === "bold" || template === "corporate" ? "Sito web aziendale" : "Sviluppo sito web" },
+      { id: "b-cover", type: "cover", title: overrides.title ?? (template === "vulcano" ? "Proposta Sito Web" : "Nuovo Sito Web"), subtitle: "Proposta per Cliente Esempio", tagline: taglines[template], project: projects[template] ?? "Sviluppo sito web" },
       {
         id: "b-intro",
         type: "intro",
-        heading: "Il progetto",
+        heading: template === "voltage" ? "Obiettivo del progetto" : "Il progetto",
         lead: leads[template],
         body: bodies[template],
         quote: template === "editorial" ? "Uno strumento digitale che racconta chi siete e genera nuove opportunità." : "",
