@@ -3,26 +3,28 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
-  HighlighterIcon,
-  LeftToRightListBulletIcon,
-  LeftToRightListNumberIcon,
-  Link01Icon,
-  TextAlignCenterIcon,
-  TextAlignJustifyCenterIcon,
-  TextAlignLeftIcon,
-  TextAlignRightIcon,
-  TextAllCapsIcon,
-  TextBoldIcon,
-  TextClearIcon,
-  TextColorIcon,
-  TextItalicIcon,
-  TextStrikethroughIcon,
-  TextTrackingIcon,
-  TextUnderlineIcon,
-} from "@hugeicons/core-free-icons";
-import { ChevronDown, Minus, MoreHorizontal, Plus } from "lucide-react";
+  AlignCenter,
+  AlignJustify,
+  AlignLeft,
+  AlignRight,
+  Bold,
+  CaseUpper,
+  ChevronDown,
+  Highlighter,
+  Italic,
+  Link,
+  List,
+  ListOrdered,
+  Minus,
+  MoreHorizontal,
+  Plus,
+  RemoveFormatting,
+  Strikethrough,
+  Type,
+  Underline,
+  ALargeSmall,
+} from "lucide-react";
 import { matchingStyle, stylePatch, textStyleKeys, textStyleLabel, type TextStyle } from "@/domain/text-styles";
 import { useTextStyles } from "./text-styles-context";
 import type { FontRef } from "@/domain/fonts";
@@ -41,18 +43,18 @@ import { FontPicker, useCatalog } from "./font-picker";
 
 type Pop = "font" | "size" | "color" | "highlight" | "align" | "spacing" | "link" | "more" | null;
 const sizes = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 56, 64, 72, 96];
-const alignIcon: Record<NonNullable<TextFormat["align"]>, IconSvgElement> = {
-  left: TextAlignLeftIcon,
-  center: TextAlignCenterIcon,
-  right: TextAlignRightIcon,
-  justify: TextAlignJustifyCenterIcon,
+const alignIcon: Record<NonNullable<TextFormat["align"]>, typeof AlignLeft> = {
+  left: AlignLeft,
+  center: AlignCenter,
+  right: AlignRight,
+  justify: AlignJustify,
 };
 const alignLabel = { left: "A sinistra", center: "Al centro", right: "A destra", justify: "Giustificato" } as const;
 
 export type ToolbarBrand = { colors: Array<{ color: string; label: string }>; fonts: Array<{ ref: FontRef; role: string }> };
 
-function Icon({ icon }: { icon: IconSvgElement }) {
-  return <HugeiconsIcon icon={icon} size={16} strokeWidth={1.8} />;
+function Icon({ icon: Glyph }: { icon: typeof AlignLeft }) {
+  return <Glyph size={16} strokeWidth={1.8} aria-hidden="true" />;
 }
 
 function normalizeLink(raw: string): string | null {
@@ -280,9 +282,9 @@ export function TextToolbar({
         {button({ label: "Aumenta dimensione", onClick: () => setSize(size + 1), children: <Plus size={13} aria-hidden="true" />, className: "is-step" })}
       </span>
       <span className="tt-sep" aria-hidden="true" />
-      {button({ label: "Grassetto", keys: "Ctrl+B", pressed: state.b, onClick: () => toggle("b"), children: <Icon icon={TextBoldIcon} /> })}
-      {button({ label: "Corsivo", keys: "Ctrl+I", pressed: state.i, onClick: () => toggle("i"), children: <Icon icon={TextItalicIcon} /> })}
-      {button({ label: "Sottolineato", keys: "Ctrl+U", pressed: state.u, onClick: () => toggle("u"), children: <Icon icon={TextUnderlineIcon} /> })}
+      {button({ label: "Grassetto", keys: "Ctrl+B", pressed: state.b, onClick: () => toggle("b"), children: <Icon icon={Bold} /> })}
+      {button({ label: "Corsivo", keys: "Ctrl+I", pressed: state.i, onClick: () => toggle("i"), children: <Icon icon={Italic} /> })}
+      {button({ label: "Sottolineato", keys: "Ctrl+U", pressed: state.u, onClick: () => toggle("u"), children: <Icon icon={Underline} /> })}
       <span className="tt-sep" aria-hidden="true" />
       {button({
         label: "Colore del testo",
@@ -290,7 +292,7 @@ export function TextToolbar({
         onClick: () => openPop("color"),
         children: (
           <span className="tt-color">
-            <Icon icon={TextColorIcon} />
+            <Icon icon={Type} />
             <i style={{ background: color ?? computed?.color ?? "#000" }} />
           </span>
         ),
@@ -299,8 +301,8 @@ export function TextToolbar({
       {button({ label: `Allineamento: ${alignLabel[elementAlign].toLowerCase()}`, popKey: "align", onClick: () => openPop("align"), children: <Icon icon={alignIcon[elementAlign]} /> })}
       {multiline ? (
         <>
-          {button({ label: "Elenco puntato", onClick: () => (api.current?.list("bullet"), refresh()), children: <Icon icon={LeftToRightListBulletIcon} /> })}
-          {button({ label: "Elenco numerato", onClick: () => (api.current?.list("number"), refresh()), children: <Icon icon={LeftToRightListNumberIcon} /> })}
+          {button({ label: "Elenco puntato", onClick: () => (api.current?.list("bullet"), refresh()), children: <Icon icon={List} /> })}
+          {button({ label: "Elenco numerato", onClick: () => (api.current?.list("number"), refresh()), children: <Icon icon={ListOrdered} /> })}
         </>
       ) : null}
       {button({
@@ -313,7 +315,7 @@ export function TextToolbar({
           setLinkError(null);
           openPop("link");
         },
-        children: <Icon icon={Link01Icon} />,
+        children: <Icon icon={Link} />,
       })}
       <span className="tt-sep" aria-hidden="true" />
       {button({ label: "Altro", popKey: "more", onClick: () => openPop("more"), children: <MoreHorizontal size={16} aria-hidden="true" /> })}
@@ -367,11 +369,11 @@ export function TextToolbar({
               <span className="tt-more-sep" aria-hidden="true" />
             </>
           ) : null}
-          {moreItem("Barrato", <Icon icon={TextStrikethroughIcon} />, () => toggle("x"), state.x)}
-          {moreItem(upper ? "Testo normale" : "Tutto maiuscolo", <Icon icon={TextAllCapsIcon} />, () => onFormat({ case: upper ? "none" : "upper" }), upper)}
-          {moreItem("Evidenziatore", <Icon icon={HighlighterIcon} />, () => setPop("highlight"))}
-          {moreItem("Interlinea e spaziatura", <Icon icon={TextTrackingIcon} />, () => setPop("spacing"))}
-          {moreItem(hasSel ? "Togli la formattazione dalla selezione" : "Togli tutta la formattazione", <Icon icon={TextClearIcon} />, () => {
+          {moreItem("Barrato", <Icon icon={Strikethrough} />, () => toggle("x"), state.x)}
+          {moreItem(upper ? "Testo normale" : "Tutto maiuscolo", <Icon icon={CaseUpper} />, () => onFormat({ case: upper ? "none" : "upper" }), upper)}
+          {moreItem("Evidenziatore", <Icon icon={Highlighter} />, () => setPop("highlight"))}
+          {moreItem("Interlinea e spaziatura", <Icon icon={ALargeSmall} />, () => setPop("spacing"))}
+          {moreItem(hasSel ? "Togli la formattazione dalla selezione" : "Togli tutta la formattazione", <Icon icon={RemoveFormatting} />, () => {
             if (hasSel && selection) api.current?.mark(Object.fromEntries(markKeys.map((key) => [key, undefined])), selection);
             else onClear();
             setPop(null);

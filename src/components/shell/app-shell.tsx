@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowRight, Bell, Globe, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowRight, Bell, Globe, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import { PageTransition } from "@/components/motion/page-transition";
 import { SectionTransitionProvider } from "@/components/motion/section-transition";
 import { AnchoredPopover } from "@/components/ui/anchored-popover";
 import { Drawer } from "@/components/ui/overlays";
+import { CommandPalette } from "@/components/shell/command-palette";
 import { SideNav } from "@/components/shell/nav";
 import { BILLING_PATH, currentPlanLabel, trialDaysRemainingLabel } from "@/domain/plans";
 import { AccountAvatar } from "@/components/shell/account-avatar";
@@ -14,6 +15,7 @@ import type { ShellData } from "@/components/shell/types";
 import { messages } from "@/i18n/it";
 import { cn } from "@/lib/cn";
 import { DeleteWorkspaceDialog, type DeleteWorkspaceTarget } from "@/components/workspace/delete-workspace-dialog";
+import { can } from "@/domain/permissions";
 import { hasRole } from "@/domain/roles";
 import { logoutAction, switchWorkspaceAction } from "@/server/actions";
 import { markNotificationsReadAction } from "@/server/actions/notifications";
@@ -44,6 +46,8 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
   const [collapsed, setCollapsed] = useCollapsed();
   const [deleteTarget, setDeleteTarget] = useState<DeleteWorkspaceTarget | null>(null);
   const canDeleteAny = data.workspaces.length > 1;
+  const currentRole = data.workspaces.find((workspace) => workspace.id === data.workspace.id)?.role ?? "member";
+  const canWrite = can(currentRole, "quotes.write") && !data.workspace.trialExpired;
 
   return (
     // One transition provider for the whole app: every view eases in on arrival (section-transition.tsx).
@@ -86,10 +90,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
             <button type="button" className="tb-icon menu-btn" aria-label={messages.shell.openMenu} onClick={() => setMenuOpen(true)}>
               <Menu size={18} aria-hidden="true" />
             </button>
-            <form className="tb-search" action="/app/quotes" role="search">
-              <Search size={16} aria-hidden="true" />
-              <input type="search" name="q" placeholder="Cerca preventivi, clienti, servizi…" aria-label="Cerca nei preventivi" maxLength={100} />
-            </form>
+            <CommandPalette canWrite={canWrite} />
             <NotificationBell items={data.notifications} />
             <AnchoredPopover
               id="account-menu"

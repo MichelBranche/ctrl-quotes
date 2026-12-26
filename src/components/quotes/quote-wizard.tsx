@@ -1,25 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Building2, Check, Search, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Check, Plus, Search, UserRound, Zap } from "lucide-react";
 import { FROM_BOTTOM, FROM_TOP, cardEase, useCardMotion } from "@/components/motion/card-motion";
 import { useMoving, useSectionTransition } from "@/components/motion/section-transition";
 import { TemplateCover } from "@/components/templates/template-cover";
 import { templateInfo } from "@/domain/templates";
-import { TextAreaField, FormError } from "@/components/data/fields";
+import { TextAreaField, FormError, text } from "@/components/data/fields";
 import { useAction } from "@/components/data/use-action";
 import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/fields";
+import { SelectField, TextField } from "@/components/ui/fields";
 import { ClientAvatar } from "@/components/ui/data-display";
 import { EmptyState, StatusBadge } from "@/components/ui/status";
 import { catalogTypeLabel, formatPrice } from "@/domain/catalog";
 import type { TaxProfile } from "@/domain/pricing";
 import { computeTotals, initialDocument, lineFromCatalog } from "@/domain/quote-document";
 import { headlineTotal } from "@/domain/quote-snapshot";
-import { createQuoteAction } from "@/server/actions/quotes";
+import { createClientInlineAction } from "@/server/actions/clients";
+import { createQuickDraftAction, createQuoteAction } from "@/server/actions/quotes";
 import type { ClientOption, QuotableItem } from "@/server/quotes";
 import type { TemplateRow } from "@/server/templates";
 import { TemplateLockBadge, TemplateUnlockActions } from "@/components/templates/template-unlock";
@@ -34,6 +35,7 @@ export function QuoteWizard({
   items,
   templates,
   preselectedClientId,
+  quickStart = false,
   defaults,
   brand,
   canWrite,
@@ -43,6 +45,7 @@ export function QuoteWizard({
   items: QuotableItem[];
   templates: TemplateRow[];
   preselectedClientId: string | null;
+  quickStart?: boolean;
   defaults: { validityDays: number; taxProfile: TaxProfile; stampDutyNote: boolean };
   brand: { companyName: string; logoUrl: string | null };
   canWrite: boolean;
@@ -50,6 +53,7 @@ export function QuoteWizard({
 }) {
   const router = useRouter();
   const { run, pending, error } = useAction();
+  const clientAction = useAction();
   const defaultTemplate = templates.find((template) => template.isDefault && !template.locked) ?? templates.find((template) => !template.locked) ?? templates[0];
   const [step, setStepState] = useState<Step>(preselectedClientId ? 2 : 1);
   // +1 forward, -1 back: the step card leaves towards where it goes and the next one comes from the other side.
@@ -73,7 +77,10 @@ export function QuoteWizard({
     exit: "leave",
     variants: stepVariants,
   };
+  const [clientList, setClientList] = useState(clients);
   const [clientId, setClientId] = useState<string | null>(preselectedClientId);
+  const [creatingClient, setCreatingClient] = useState(clients.length === 0);
+  const quickStarted = useRef(false);
   const [templateId, setTemplateId] = useState<string | null>(defaultTemplate?.id ?? null);
   const selectedTemplate = templates.find((template) => template.id === templateId) ?? null;
   const [clientQuery, setClientQuery] = useState("");
@@ -83,11 +90,11 @@ export function QuoteWizard({
   const [intro, setIntro] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
 
-  const client = clients.find((entry) => entry.id === clientId) ?? null;
+  const client = clientList.find((entry) => entry.id === clientId) ?? null;
   const filteredClients = useMemo(() => {
     const q = clientQuery.trim().toLowerCase();
-    return q ? clients.filter((entry) => `${entry.name} ${entry.email ?? ""} ${entry.sector ?? ""}`.toLowerCase().includes(q)) : clients;
-  }, [clients, clientQuery]);
+    return q ? clientList.filter((entry) => `${entry.name} ${entry.email ?? ""} ${entry.sector ?? ""}`.toLowerCase().includes(q)) : clientList;
+  }, [clientList, clientQuery]);
   const filteredItems = useMemo(() => {
     const q = itemQuery.trim().toLowerCase();
     return q ? items.filter((item) => `${item.name} ${item.description ?? ""}`.toLowerCase().includes(q)) : items;
@@ -100,6 +107,16 @@ export function QuoteWizard({
     const document = initialDocument({ title: title || "Preventivo", clientName: client?.name ?? "", intro: "", lines, terms: null });
     return headlineTotal(computeTotals(document, { taxProfile: defaults.taxProfile, stampDutyNote: defaults.stampDutyNote }));
   }, [selected, items, title, client, defaults.taxProfile, defaults.stampDutyNote]);
+
+  useEffect(() => {
+    if (!quickStart || quickStarted.current || !canWrite) return;
+    quickStarted.current = true;
+    if (clientList.length === 0) return;
+    run(
+      () => createQuickDraftAction(clientId ? { clientId } : {}),
+      (value) => router.push(`/app/quotes/${value.id}`),
+    );
+  }, [quickStart, canWrite, clientList.length, clientId, run, router]);
 
   if (!canWrite) {
     return <EmptyState title="Creazione non disponibile" body="Il tuo ruolo permette solo la consultazione dei preventivi." />;
@@ -143,6 +160,19 @@ export function QuoteWizard({
           <h1>Nuovo preventivo</h1>
           <p className="muted">Tre passaggi brevi, poi componi tutto nell&apos;editor.</p>
         </div>
+        <button
+          type="button"
+          className="btn btn-secondary wizard-quick"
+          disabled={pending || clientList.length === 0}
+          onClick={() =>
+            run(
+              () => createQuickDraftAction(clientId ? { clientId } : {}),
+              (value) => router.push(`/app/quotes/${value.id}`),
+            )
+          }
+        >
+          <Zap size={16} aria-hidden="true" /> Bozza veloce
+        </button>
         <ol className="wizard-steps" aria-label="Passaggi">
           {([1, 2, 3] as Step[]).map((value) => (
             <li key={value} className={cn(step === value && "is-current", step > value && "is-done")} aria-current={step === value ? "step" : undefined}>
@@ -162,23 +192,105 @@ export function QuoteWizard({
             <h2 id="wizard-client">Per chi è il preventivo?</h2>
             <p className="muted small">I dati del cliente arrivano dalla rubrica e restano modificabili nell&apos;editor.</p>
           </div>
-          {clients.length === 0 ? (
-            <EmptyState title="Rubrica vuota" body="Aggiungi prima un cliente nella rubrica, poi torna qui." />
-          ) : (
-            <>
-              <div className="search-box">
-                <Search size={16} aria-hidden="true" />
-                <label htmlFor="wizard-client-search" className="visually-hidden">
-                  Cerca cliente
-                </label>
-                <input
-                  id="wizard-client-search"
-                  type="search"
-                  placeholder="Cerca per nome, email o settore"
-                  value={clientQuery}
-                  onChange={(event) => setClientQuery(event.target.value)}
-                  autoComplete="off"
+          {clientList.length === 0 && !creatingClient ? (
+            <EmptyState
+              title="Rubrica vuota"
+              body="Crea il primo cliente qui, senza uscire dal preventivo."
+              action={
+                <Button onClick={() => setCreatingClient(true)}>
+                  <Plus size={16} aria-hidden="true" /> Nuovo cliente
+                </Button>
+              }
+            />
+          ) : null}
+          {creatingClient ? (
+            <form
+              className="wizard-client-form"
+              action={(form) => {
+                const input = {
+                  kind: text(form, "kind"),
+                  name: text(form, "name"),
+                  status: "active",
+                  email: text(form, "email"),
+                  phone: text(form, "phone"),
+                };
+                clientAction.run(
+                  () => createClientInlineAction(input),
+                  (value) => {
+                    const created: ClientOption = {
+                      id: value.id,
+                      name: input.name.trim(),
+                      kind: input.kind === "privato" ? "privato" : "azienda",
+                      sector: null,
+                      email: input.email.trim() ? input.email.trim().toLowerCase() : null,
+                      status: "active",
+                    };
+                    setClientList((current) => [...current, created].sort((a, b) => a.name.localeCompare(b.name, "it")));
+                    setClientId(created.id);
+                    setCreatingClient(false);
+                    if (quickStart) {
+                      run(
+                        () => createQuickDraftAction({ clientId: created.id }),
+                        (draft) => router.push(`/app/quotes/${draft.id}`),
+                      );
+                    }
+                  },
+                );
+              }}
+            >
+              <FormError message={clientAction.error} />
+              <div className="grid-2">
+                <SelectField
+                  label="Tipo"
+                  name="kind"
+                  defaultValue="azienda"
+                  options={[
+                    { value: "azienda", label: "Azienda" },
+                    { value: "privato", label: "Privato" },
+                  ]}
                 />
+                <TextField label="Nome o ragione sociale" name="name" required minLength={2} maxLength={120} autoFocus />
+              </div>
+              <div className="grid-2">
+                <TextField label="Email" name="email" type="email" />
+                <TextField label="Telefono" name="phone" type="tel" />
+              </div>
+              <div className="wizard-actions">
+                {clientList.length > 0 ? (
+                  <Button variant="ghost" onClick={() => setCreatingClient(false)}>
+                    Annulla
+                  </Button>
+                ) : (
+                  <Link className="btn btn-secondary" href="/app/clients">
+                    Gestisci rubrica
+                  </Link>
+                )}
+                <span className="flex-spacer" />
+                <Button type="submit" loading={clientAction.pending}>
+                  Crea e seleziona
+                </Button>
+              </div>
+            </form>
+          ) : clientList.length > 0 ? (
+            <>
+              <div className="wizard-client-toolbar">
+                <div className="search-box">
+                  <Search size={16} aria-hidden="true" />
+                  <label htmlFor="wizard-client-search" className="visually-hidden">
+                    Cerca cliente
+                  </label>
+                  <input
+                    id="wizard-client-search"
+                    type="search"
+                    placeholder="Cerca per nome, email o settore"
+                    value={clientQuery}
+                    onChange={(event) => setClientQuery(event.target.value)}
+                    autoComplete="off"
+                  />
+                </div>
+                <Button variant="secondary" onClick={() => setCreatingClient(true)}>
+                  <Plus size={16} aria-hidden="true" /> Nuovo cliente
+                </Button>
               </div>
               <ul className="choice-list" role="listbox" aria-label="Clienti">
                 {filteredClients.slice(0, 60).map((entry) => (
@@ -207,15 +319,17 @@ export function QuoteWizard({
                 {filteredClients.length === 0 ? <li className="muted small">Nessun cliente trovato.</li> : null}
               </ul>
             </>
+          ) : null}
+          {creatingClient ? null : (
+            <div className="wizard-actions">
+              <Link className="btn btn-secondary" href="/app/clients">
+                Gestisci rubrica
+              </Link>
+              <Button onClick={() => setStep(2)} disabled={!client}>
+                Continua <ArrowRight size={16} aria-hidden="true" />
+              </Button>
+            </div>
           )}
-          <div className="wizard-actions">
-            <Link className="btn btn-secondary" href="/app/clients">
-              Gestisci rubrica
-            </Link>
-            <Button onClick={() => setStep(2)} disabled={!client}>
-              Continua <ArrowRight size={16} aria-hidden="true" />
-            </Button>
-          </div>
         </motion.section>
       ) : null}
 

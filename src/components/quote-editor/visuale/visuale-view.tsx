@@ -28,10 +28,9 @@ import { DragGhost, useBlockDrag } from "./drag";
 import { blockElement, cssValue, useGeometry, type BlockBox } from "./geometry";
 import { RowDivider, type DividerRow } from "./row-divider";
 import { LineCard, type LineFocus } from "./line-card";
-import { Outline, blockTreeIcon, outlineGroups } from "./outline";
+import { Outline, outlineGroups } from "./outline";
 import { BlockStyle } from "./block-style";
 import { FuseAction } from "@/components/ui/destructive";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { TextSession, anchorSelector, type SessionApi } from "./text-session";
 import { TextToolbar, type ToolbarBrand } from "../text/text-toolbar";
 import { brandFontRef } from "@/components/quote-render/format";
@@ -146,6 +145,10 @@ export function VisualeView({
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [contentEl, setContentEl] = useState<HTMLDivElement | null>(null);
+  const setContentRef = useCallback((node: HTMLDivElement | null) => {
+    contentRef.current = node;
+    setContentEl(node);
+  }, []);
   const [lineCellRect, setLineCellRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [zoomChoice, setZoomChoice] = useState<"fit" | number>("fit");
   const [fit, setFit] = useState(1);
@@ -1046,10 +1049,7 @@ export function VisualeView({
         </div>
         <div ref={scrollRef} className="ve-canvas">
           <div
-            ref={(node) => {
-              contentRef.current = node;
-              setContentEl(node);
-            }}
+            ref={setContentRef}
             className={cn("ve-content", !readOnly && "is-editable", drag.dragging && "is-dragging")}
             onClick={onCanvasClick}
             onContextMenu={onCanvasContextMenu}
@@ -1339,7 +1339,7 @@ export function VisualeView({
           reduced={reduced}
           contextKey={selected?.id ?? "document"}
           title={selected ? blockTitle(selected) : "Documento"}
-          icon={<HugeiconsIcon icon={selected ? blockTreeIcon[selected.type] : blockTreeIcon.cover} size={18} strokeWidth={1.8} />}
+          icon={<PanelGlyph type={selected?.type ?? "cover"} />}
           crumbs={
             selected
               ? [
@@ -1533,4 +1533,9 @@ function MenuHead({ target, byId, between }: { target: MenuTarget; byId: Map<str
       </span>
     </div>
   );
+}
+
+function PanelGlyph({ type }: { type: BlockType }) {
+  const Icon = blockIcon[type];
+  return <Icon size={18} strokeWidth={1.8} aria-hidden="true" />;
 }

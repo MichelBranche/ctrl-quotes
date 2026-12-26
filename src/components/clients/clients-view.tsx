@@ -62,6 +62,7 @@ export function ClientsView({
   detailMissing,
   permissions,
   quoteHistory,
+  startCreating = false,
 }: {
   list: ClientList;
   stats: ClientStats;
@@ -76,8 +77,9 @@ export function ClientsView({
   detailMissing: boolean;
   permissions: ClientPermissions;
   quoteHistory: QuoteRow[];
+  startCreating?: boolean;
 }) {
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(startCreating && permissions.write);
   const [importing, setImporting] = useState(false);
   const reducedMotion = useReducedMotion() ?? false;
   const fade = {

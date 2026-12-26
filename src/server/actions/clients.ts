@@ -27,6 +27,12 @@ export async function createClientAction(input: unknown): Promise<ActionResult<{
   return toAction(result, "Cliente creato.");
 }
 
+/** Same validation as the address book, without refreshing the current page (wizard keeps its step). */
+export async function createClientInlineAction(input: unknown): Promise<ActionResult<{ id: string }>> {
+  const { db, actor } = await requireContext();
+  return toAction(await createClient(db, actor, input), "Cliente creato.");
+}
+
 export async function updateClientAction(clientId: unknown, input: unknown): Promise<ActionResult<{ id: string }>> {
   const { db, actor } = await requireContext();
   const result = await updateClient(db, actor, id(clientId), input);

@@ -14,7 +14,7 @@
 }
 .quote-head { color: var(--cq-muted); font-size: var(--cq-font-size-sm); font-weight: 600; border-bottom: 1px solid var(--cq-border); }
 .quote-sort { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; }
-.quote-sort:hover, .quote-head [aria-sort="ascending"] .quote-sort, .quote-head [aria-sort="descending"] .quote-sort { color: var(--cq-ink); }
+.quote-sort:hover, .quote-head .is-sorted .quote-sort { color: var(--cq-ink); }
 .quote-row { border-radius: 12px; transition: background-color var(--cq-motion-hover) var(--cq-ease-out); }
 .quote-row:hover { background: var(--cq-surface-sunken); }
 .quote-row > .row-actions { justify-content: flex-end; }
@@ -411,6 +411,10 @@
 .wizard.is-leaving { pointer-events: none; }
 .wizard-stage .wizard-head { position: relative; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 14px; }
 .wizard-stage .wizard-head .back-link { position: absolute; left: 0; top: 0; grid-row: auto; }
+.wizard-stage .wizard-head .wizard-quick { position: absolute; right: 0; top: 0; }
+.wizard-client-toolbar { display: flex; align-items: center; gap: 10px; }
+.wizard-client-toolbar .search-box { flex: 1; }
+.wizard-client-form { display: flex; flex-direction: column; gap: 14px; }
 .wizard-stage .wizard-head h1 { font-size: clamp(30px, 2.6vw, 40px); font-weight: 700; letter-spacing: -0.035em; }
 .wizard-stage .wizard-head p { margin-top: 8px; font-size: var(--cq-font-size-lg); }
 .wizard-stage .wizard-steps { box-shadow: var(--cq-shadow-sm); }
@@ -425,7 +429,9 @@
 @media (max-width: 1023px) {
   .wizard-stage { min-height: 0; }
   .wizard-stage .wizard-head { justify-items: start; text-align: left; }
-  .wizard-stage .wizard-head .back-link { position: static; }
+  .wizard-stage .wizard-head .back-link,
+  .wizard-stage .wizard-head .wizard-quick { position: static; }
+  .wizard-client-toolbar { flex-direction: column; align-items: stretch; }
   .wizard-body { margin: -16px; padding: 16px; }
   .wizard-stage .wizard-card { padding: 20px; border-radius: 22px; }
 }

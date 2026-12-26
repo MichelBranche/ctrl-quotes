@@ -1,23 +1,5 @@
 "use client";
 
-import type { IconSvgElement } from "@hugeicons/react";
-import {
-  Analytics01Icon,
-  BookOpen01Icon,
-  Calendar03Icon,
-  ChartBarLineIcon,
-  ContactBookIcon,
-  CreditCardIcon,
-  Image01Icon,
-  Invoice01Icon,
-  Layout01Icon,
-  ListViewIcon,
-  Note01Icon,
-  PieChartIcon,
-  PlusSignSquareIcon,
-  StarIcon,
-  TextIcon,
-} from "@hugeicons/core-free-icons";
 import { EyeOff, Lock, MoreHorizontal, Plus } from "lucide-react";
 import { spanLabel, unitsOf } from "@/domain/columns";
 import { blockLabel, type BlockType, type QuoteBlock } from "@/domain/quote-document";
@@ -25,26 +7,12 @@ import { cn } from "@/lib/cn";
 import { BranchedMenu } from "@/components/ui/branched-menu";
 import { Status } from "@/components/ui/async-status";
 import { CountUp } from "./count-up";
-import { blockTitle } from "../block-list";
+import { blockIcon, blockTitle } from "../block-list";
 
-/** One Hugeicons glyph per block type, for the structure tree. */
-export const blockTreeIcon: Record<BlockType, IconSvgElement> = {
-  cover: Layout01Icon,
-  intro: BookOpen01Icon,
-  text: TextIcon,
-  image: Image01Icon,
-  services: ListViewIcon,
-  options: PlusSignSquareIcon,
-  highlights: StarIcon,
-  summary: Invoice01Icon,
-  timeline: Calendar03Icon,
-  terms: Note01Icon,
-  contacts: ContactBookIcon,
-  chartCosts: PieChartIcon,
-  chartBars: ChartBarLineIcon,
-  chartTimeline: Analytics01Icon,
-  chartPayments: CreditCardIcon,
-};
+function BlockGlyph({ type }: { type: BlockType }) {
+  const Icon = blockIcon[type];
+  return <Icon size={16} strokeWidth={1.8} aria-hidden="true" />;
+}
 
 export type OutlineGroup = { key: "cover" | "content" | "summary"; label: string; blocks: QuoteBlock[] };
 
@@ -140,7 +108,7 @@ export function Outline({
       return {
         value: block.id,
         label: blockTitle(block),
-        icon: blockTreeIcon[block.type],
+        icon: <BlockGlyph type={block.type} />,
         meta: column ? `Col. ${spanLabel(column.span)}` : undefined,
         muted: !block.visible,
         fixed: block.type === "cover" || readOnly || Boolean(draggingId),

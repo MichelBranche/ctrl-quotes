@@ -31,6 +31,7 @@ async function NewQuoteContent({ searchParams }: { searchParams: Search }) {
   ]);
   if (!clients.ok || !items.ok || !templates.ok || !config.ok) throw new Error("Dati del workspace non disponibili.");
   const clientParam = Array.isArray(params.client) ? params.client[0] : params.client;
+  const quickParam = Array.isArray(params.quick) ? params.quick[0] : params.quick;
   const preselected = clients.value.find((client) => client.id === clientParam)?.id ?? null;
   return (
     <QuoteWizard
@@ -38,6 +39,7 @@ async function NewQuoteContent({ searchParams }: { searchParams: Search }) {
       items={items.value}
       templates={templates.value}
       preselectedClientId={preselected}
+      quickStart={quickParam === "1"}
       defaults={{
         validityDays: config.value.settings.defaultValidityDays,
         taxProfile: workspace.taxProfile,

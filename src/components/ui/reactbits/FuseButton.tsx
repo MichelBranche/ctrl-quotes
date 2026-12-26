@@ -3,8 +3,7 @@
 // React Bits (reactbits.dev, MIT), TS + CSS variant, kept as published: refs mirror props for the animation loop.
 
 import React, { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Archive02Icon, Tick02Icon, Undo02Icon } from '@hugeicons/core-free-icons';
+import { Archive, Check, Undo2 } from 'lucide-react';
 
 import './FuseButton.css';
 
@@ -220,7 +219,7 @@ const FuseButton: React.FC<FuseButtonProps> = ({
     }
   };
 
-  const actionIcon = icon ?? <HugeiconsIcon icon={Archive02Icon} size={preset.icon} strokeWidth={1.8} />;
+  const actionIcon = icon ?? <Archive size={preset.icon} strokeWidth={1.8} aria-hidden="true" />;
   const line = <i ref={lineRef} className="fuse-button__fuse" aria-hidden="true" />;
 
   return (
@@ -276,14 +275,14 @@ const FuseButton: React.FC<FuseButtonProps> = ({
         onClick={undo}
       >
         <span className="fuse-button__icon fuse-button__icon--undo" aria-hidden="true">
-          <HugeiconsIcon icon={Undo02Icon} size={preset.icon} strokeWidth={2} />
+          <Undo2 size={preset.icon} strokeWidth={2} aria-hidden="true" />
         </span>
         {undoLabel}
         {fuse !== 'outline' ? line : null}
       </button>
       <span className="fuse-button__face fuse-button__settled" inert={phase !== 'settled'}>
         <span className="fuse-button__icon" aria-hidden="true">
-          <HugeiconsIcon icon={Tick02Icon} size={preset.icon} strokeWidth={2.2} />
+          <Check size={preset.icon} strokeWidth={2.2} aria-hidden="true" />
         </span>
         {doneLabel}
       </span>

@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { requireContext } from "@/server/context";
 import {
   createQuote,
+  createQuickDraft,
   createVersion,
   deleteQuote,
   duplicateQuote,
@@ -30,6 +31,12 @@ export async function createQuoteAction(input: unknown): Promise<ActionResult<{ 
   const { db, actor } = await requireContext();
   const result = await createQuote(db, actor, input);
   return toAction(result, result.ok ? `Preventivo ${result.value.number} creato.` : undefined);
+}
+
+export async function createQuickDraftAction(input: unknown = {}): Promise<ActionResult<{ id: string; number: string }>> {
+  const { db, actor } = await requireContext();
+  const result = await createQuickDraft(db, actor, input);
+  return toAction(result, result.ok ? `Bozza ${result.value.number} aperta.` : undefined);
 }
 
 /** Autosave. No refresh: the editor keeps its own state and only takes the new revision and totals. */

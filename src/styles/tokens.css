@@ -35,6 +35,9 @@
   --cq-surface-sunken: #f5f5f7;
   --cq-border: #ebebef;
   --cq-border-strong: #d1d1d6;
+  --cq-hairline: color-mix(in srgb, var(--cq-ink) 8%, transparent);
+  --cq-hover: color-mix(in srgb, var(--cq-ink) 3.5%, var(--cq-surface));
+  --cq-focus-ring: 0 0 0 3px var(--cq-focus-glow);
   --cq-success: #0f7a34;
   --cq-success-bg: #e7f6ec;
   --cq-warning: #7a3e00;

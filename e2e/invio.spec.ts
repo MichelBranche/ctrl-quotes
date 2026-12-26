@@ -94,7 +94,7 @@ test("invio: modale, link, email in coda e Invia aggiornamento", async ({ page, 
   const clientPage = await client.newPage();
   const response = await clientPage.goto(link);
   expect(response?.headers()["x-robots-tag"]).toContain("noindex");
-  await expect(clientPage.locator(".pq-brand")).toContainText("Studio Esempio");
+  await expect(clientPage.locator(".pq:not(.pq-skel) .pq-brand")).toContainText("Studio Esempio");
   await expect(clientPage.getByText("Totale del preventivo")).toBeVisible();
   await settle(clientPage);
   await clientPage.waitForTimeout(2500);

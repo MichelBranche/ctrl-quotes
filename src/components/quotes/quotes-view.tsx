@@ -22,6 +22,7 @@ import { quoteStatusLabel, quoteStatusTone, type QuoteFilter } from "@/domain/qu
 import { deleteQuoteAction, duplicateQuoteAction, revealQuotePublicUrlAction } from "@/server/actions/quotes";
 import type { QuoteList, QuoteRow, QuoteSort } from "@/server/quotes";
 import { HoldDelete } from "@/components/ui/destructive";
+import { QuickDraftButton } from "@/components/quotes/quick-draft-button";
 
 const dateFormat = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Rome" });
 
@@ -63,7 +64,7 @@ function SortHead({
   const state = sortState(sort, column);
   const next = nextSort(sort, column);
   return (
-    <span className={cn(numeric && "num")} aria-sort={state}>
+    <span className={cn(numeric && "num", state !== "none" && "is-sorted")}>
       <Link className="quote-sort" href={href({ sort: next, page: null })} scroll={false} replace>
         {label}
         {state === "descending" ? <ArrowDown size={13} aria-hidden="true" /> : state === "ascending" ? <ArrowUp size={13} aria-hidden="true" /> : null}
@@ -130,9 +131,12 @@ export function QuotesView({ list, filter, sort, canWrite }: { list: QuoteList; 
         subtitle="Crea, gestisci e monitora tutte le tue proposte."
         action={
           canWrite ? (
-            <Link className={`btn btn-primary${hasAny ? "" : " hide-on-narrow"}`} href="/app/quotes/new">
-              <Plus size={16} aria-hidden="true" /> Nuovo preventivo
-            </Link>
+            <div className="header-actions">
+              <QuickDraftButton className={hasAny ? undefined : "hide-on-narrow"} />
+              <Link className={`btn btn-primary${hasAny ? "" : " hide-on-narrow"}`} href="/app/quotes/new">
+                <Plus size={16} aria-hidden="true" /> Nuovo preventivo
+              </Link>
+            </div>
           ) : undefined
         }
       />

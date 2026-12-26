@@ -8,6 +8,7 @@ import { createClient } from "@/server/clients";
 import { renderQuotePdf } from "@/server/pdf/quote-pdf";
 import {
   createQuote,
+  createQuickDraft,
   createVersion,
   deleteQuote,
   duplicateQuote,
@@ -331,5 +332,14 @@ describe("motore preventivi", () => {
   it("copia da catalogo crea righe complete", () => {
     const copied = lineFromCatalog({ id: "c1", name: "Hosting", description: null, unit: "mese", unitPriceCents: 2500, priceMode: "net", taxRateBp: 2200, taxNature: null, billing: "mensile", periods: 12 });
     expect(copied).toMatchObject({ catalogItemId: "c1", billing: "mensile", periods: 12, quantityMilli: 1000, discountBp: 0 });
+  });
+
+  it("apre una bozza veloce con i default del workspace", async () => {
+    const created = must(await createQuickDraft(db, alpha, { clientId }));
+    const editor = must(await getQuoteEditor(db, alpha, created.id));
+    expect(editor.quote.title).toBe("Preventivo");
+    expect(editor.quote.clientId).toBe(clientId);
+    const missing = await createQuickDraft(db, beta, {});
+    expect(missing.ok).toBe(false);
   });
 });

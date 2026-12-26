@@ -49,13 +49,13 @@
 
 .btn-secondary {
   background: var(--cq-surface);
-  border-color: var(--cq-border);
+  border-color: var(--cq-hairline);
   color: var(--cq-ink);
 }
 
 .btn-secondary:hover,
 .btn-secondary.is-hover {
-  background: var(--cq-accent-wash);
+  background: var(--cq-hover);
   border-color: var(--cq-border-strong);
 }
 
@@ -118,7 +118,7 @@
   min-height: 46px;
   padding: 10px 12px;
   border-radius: var(--cq-radius-control);
-  border: 1px solid var(--cq-border);
+  border: 1px solid var(--cq-hairline);
   background: var(--cq-surface);
   color: var(--cq-ink);
   box-shadow: var(--cq-shadow-xs);
@@ -146,7 +146,7 @@
 .field textarea:focus-visible,
 .field.is-focus input {
   border-color: var(--cq-accent-bright);
-  box-shadow: 0 0 0 4px var(--cq-focus-glow);
+  box-shadow: var(--cq-focus-ring);
   outline: none;
 }
 
@@ -211,7 +211,7 @@
 
 .card {
   background: var(--cq-surface);
-  border: 1px solid var(--cq-border);
+  border: 1px solid var(--cq-hairline);
   border-radius: var(--cq-radius-card);
   box-shadow: var(--cq-shadow-xs);
 }
@@ -629,6 +629,7 @@ dialog::backdrop {
   width: min(440px, 100%);
   padding: 22px;
   border-radius: var(--cq-radius-card);
+  border: 1px solid var(--cq-hairline);
   background: var(--cq-surface);
   box-shadow: var(--cq-shadow-lg);
 }
@@ -723,9 +724,25 @@ dialog.drawer[open] .drawer-panel {
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
+.skeleton-block {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--cq-draft-bg), var(--cq-surface), var(--cq-draft-bg));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
 @keyframes shimmer {
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .skeleton-block {
+    animation: none;
+    background: var(--cq-draft-bg);
+  }
 }
 
 .table-wrap {
