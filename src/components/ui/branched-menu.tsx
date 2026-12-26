@@ -1,7 +1,6 @@
 "use client";
 
 import { isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { Reorder, useDragControls, useReducedMotion, type DragControls } from "motion/react";
 import "./branched-menu.css";
 
@@ -16,7 +15,7 @@ import "./branched-menu.css";
 export interface BranchedMenuChild {
   value: string;
   label: string;
-  icon?: ReactNode | IconSvgElement;
+  icon?: ReactNode;
   /** Small text after the label (e.g. a column width). */
   meta?: ReactNode;
   /** Dimmed row, e.g. a hidden block. */
@@ -66,7 +65,7 @@ export interface BranchedMenuProps {
 const PAD = 6;
 const MARK = 16;
 
-const renderIcon = (icon: ReactNode | IconSvgElement) => (isValidElement(icon) ? icon : <HugeiconsIcon icon={icon as IconSvgElement} size={16} strokeWidth={1.8} />);
+const renderIcon = (icon: ReactNode) => (isValidElement(icon) || typeof icon === "string" || typeof icon === "number" ? icon : null);
 const toSet = (open: number | number[]) => new Set(Array.isArray(open) ? open : open >= 0 ? [open] : []);
 
 export function BranchedMenu({

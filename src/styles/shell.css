@@ -80,6 +80,8 @@
 .nav-rule { height: 1px; margin: 12px 8px; border: 0; background: var(--cq-border); }
 
 .sb-foot { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.sk-nav { display: flex; flex-direction: column; gap: 8px; padding: 0 4px; }
+.sk-nav-item { height: 40px; }
 
 .pro-card { position: relative; overflow: hidden; isolation: isolate; border-radius: 20px; padding: 16px 14px 14px; color: white; }
 .pro-quote { position: absolute; top: 6px; right: 8px; width: 54px; height: auto; opacity: 0.28; pointer-events: none; z-index: -1; }
@@ -344,7 +346,7 @@
 }
 
 @media (max-width: 420px) {
-  .tb-search { display: none; }
+  .tb-search { width: 42px; flex: none; padding: 0; justify-content: center; }
   .menu-btn { margin-right: auto; }
 }
 

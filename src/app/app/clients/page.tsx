@@ -68,6 +68,7 @@ async function ClientsContent({ searchParams }: { searchParams: Search }) {
         createQuote: can(workspace.role, "quotes.write"),
       }}
       quoteHistory={history?.ok ? history.value : []}
+      startCreating={one(params.nuovo) === "1"}
     />
   );
 }

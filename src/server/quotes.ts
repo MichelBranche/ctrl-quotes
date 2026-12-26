@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { z } from "zod";
 import { and, asc, count, desc, eq, inArray, isNull, max, or, sql, type SQL } from "drizzle-orm";
 import type { AppDatabase } from "@/db/client";
 import type { AcceptanceOverlay } from "@/components/quote-render/model";
@@ -390,6 +391,44 @@ export async function createQuote(db: AppDatabase, actor: Actor, raw: unknown): 
   await event(db, actor, id, "created", { number });
   await audit(db, actor, "quote.created", id, { number });
   return ok({ id, number });
+}
+
+const quickDraftSchema = z.object({
+  clientId: z.string().min(1).max(64).optional(),
+});
+
+/**
+ * One-click draft: default template, workspace validity, title "Preventivo".
+ * Uses the given client, otherwise the most recently updated non-archived client.
+ */
+export async function createQuickDraft(
+  db: AppDatabase,
+  actor: Actor,
+  raw: unknown = {},
+): Promise<Result<{ id: string; number: string }>> {
+  const access = await authorize(db, actor, "quotes.write");
+  if (!access.ok) return access;
+  const parsed = quickDraftSchema.safeParse(raw ?? {});
+  if (!parsed.success) return invalid("Cliente non valido.");
+  let clientId = parsed.data.clientId;
+  if (!clientId) {
+    const [recent] = await db
+      .select({ id: clients.id })
+      .from(clients)
+      .where(and(eq(clients.workspaceId, actor.workspaceId), isNull(clients.deletedAt), sql`${clients.status} <> 'archived'`))
+      .orderBy(desc(clients.updatedAt), desc(clients.id))
+      .limit(1);
+    if (!recent) return invalid("Aggiungi un cliente per aprire una bozza veloce.");
+    clientId = recent.id;
+  }
+  return createQuote(db, actor, {
+    clientId,
+    templateId: null,
+    title: "Preventivo",
+    validityDays: null,
+    catalogItemIds: [],
+    intro: "",
+  });
 }
 
 function fiscalOf(config: WorkspaceConfig): { taxProfile: TaxProfile; stampDutyNote: boolean } {
