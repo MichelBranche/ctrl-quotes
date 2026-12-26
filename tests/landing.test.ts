@@ -43,6 +43,18 @@ describe("landing product alignment", () => {
     expect(JSON.stringify(jsonLd)).toContain("Piano Pro");
   });
 
+  it("shows uncropped A4 template covers without a nested gallery scroller", () => {
+    const css = readFileSync("src/styles/landing.css", "utf8");
+    const gallery = readFileSync("src/components/landing/template-gallery.tsx", "utf8");
+    expect(css).toContain("aspect-ratio: 1 / 1.414");
+    expect(css).toContain("object-fit: contain");
+    expect(css).not.toContain("max-height: min(62vh, 560px)");
+    expect(css).not.toMatch(/\.lp-gallery-preview img \{[\s\S]*object-fit: cover/);
+    expect(css).not.toContain(".lp-gallery-strip");
+    expect(gallery).toContain('useState<TemplateKey>(DEFAULT_TEMPLATE)');
+    expect(gallery).toContain('"terra"');
+  });
+
   it("uses 2026 mock quote codes on the public landing", () => {
     const landing = readFileSync("src/components/landing/landing.tsx", "utf8");
     const hero = readFileSync("src/components/landing/hero-stage.tsx", "utf8");
