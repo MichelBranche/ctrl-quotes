@@ -4,17 +4,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { PLAN_VAT_SUFFIX } from "@/domain/plans";
+import type { LandingPlan } from "@/domain/landing";
 
-export type LandingPlan = {
-  id: "starter" | "pro" | "business";
-  name: string;
-  line: string;
-  monthlyCents: number;
-  yearlyCents: number | null;
-  yearlyFullCents: number | null;
-  limits: string[];
-  includes: Array<{ label: string; soon: boolean }>;
-};
+export type { LandingPlan };
 
 const euro = (cents: number) =>
   (cents / 100).toLocaleString("it-IT", { minimumFractionDigits: cents % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 });
@@ -97,7 +89,6 @@ export function PricingPlans({ plans, ctas, trialLine, savingsLabel, launchLine 
                   <li key={item.label}>
                     <Check size={16} strokeWidth={3} aria-hidden="true" />
                     <span>{item.label}</span>
-                    {item.soon ? <em>In arrivo</em> : null}
                   </li>
                 ))}
               </ul>

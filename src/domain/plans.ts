@@ -155,7 +155,7 @@ export const plans: Record<PlanId, Plan> = {
       { label: "Creazione preventivi", icon: "layers", soon: false },
       { label: "Gestione clienti", icon: "user", soon: false },
       { label: "Report di base", icon: "chart", soon: false },
-      { label: "2 template inclusi, gli altri in anteprima", icon: "grid", soon: false },
+      { label: "2 template inclusi", icon: "grid", soon: false },
     ],
     next: { eyebrow: "Upgrade", title: "Vuoi di più?", body: "Scopri il Piano Pro e sblocca funzionalità avanzate.", plan: "pro" },
   },
@@ -177,6 +177,7 @@ export const plans: Record<PlanId, Plan> = {
       { label: "Analytics avanzate", icon: "chart", soon: false },
       { label: "Collaborazione team", icon: "users", soon: false },
       { label: teamSeatLimitLabel("pro"), icon: "users", soon: false },
+      { label: "5 template inclusi", icon: "grid", soon: false },
       { label: "Template personalizzati", icon: "grid", soon: true },
       { label: "Supporto prioritario", icon: "headset", soon: true },
     ],
@@ -307,9 +308,6 @@ export const YEARLY_LAUNCH_LINE = "Sconto di lancio sui piani annuali";
 
 export const DEFAULT_QUOTE_SEND_GLOBAL_DAILY_CAP = 90;
 export const BILLING_PATH = "/app/settings/billing";
-
-  "La prova gratuita è terminata. Attiva un abbonamento per continuare a modificare i dati.";
-
 
 /**
  * Plan that governs limits and features. An active redeem override wins; otherwise the workspace

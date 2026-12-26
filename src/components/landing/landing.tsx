@@ -1,28 +1,16 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Check, FileDown, GripVertical, Mail, MousePointer2, Bell, Eye, Wallet } from "lucide-react";
-import {
-  PLAN_VAT_NOTE,
-  PLAN_VAT_PERCENT,
-  TRIAL_DURATION_DAYS,
-  YEARLY_LAUNCH_LINE,
-  maxYearlyDiscountPercent,
-  planYearlyPriceCents,
-  yearlySavingsLabel,
-  plans,
-  quoteSendDailyLimitLabel,
-  teamSeatLimitLabel,
-  teamSeatLimits,
-  yearlyUndiscountedCents,
-  type PlanId,
-} from "@/domain/plans";
-import { templateInfo, type TemplateKey } from "@/domain/templates";
+import { ArrowUpRight, Check, Command, GripVertical, Mail, MousePointer2, Bell, Eye, Undo2 } from "lucide-react";
+import { PLAN_VAT_NOTE, YEARLY_LAUNCH_LINE, yearlySavingsLabel, teamSeatLimits } from "@/domain/plans";
+import { LANDING_QUOTE_CODE, LANDING_SUPPORT_EMAIL, LANDING_TRIAL, TEMPLATE_UNLOCK_EURO, landingFaqs, landingPlans } from "@/domain/landing";
 import { LandingMotion, landingBootScript } from "./motion";
 import { LoginLink, StartCta } from "./cta";
-import { PricingPlans, type LandingPlan } from "./pricing";
+import { PricingPlans } from "./pricing";
 import { Faq } from "./faq";
 import { PayChip } from "./brand-icons";
 import { FooterWordmark } from "./footer-wordmark";
+import { HeroStage } from "./hero-stage";
+import { TemplateGallery } from "./template-gallery";
 import quotes3d from "./assets/virgolette-3d.webp";
 import personaHero from "./assets/persona-hero.webp";
 import handPhone from "./assets/mano-telefono.webp";
@@ -30,8 +18,11 @@ import teamDesigner from "./assets/team-designer.webp";
 import teamConsulente from "./assets/team-consulente.webp";
 import teamFreelance from "./assets/team-freelance.webp";
 
-const TRIAL = `${TRIAL_DURATION_DAYS} giorni gratis`;
-const SUPPORT_EMAIL = "hello@ctrlagency.dev";
+const mockLines = [
+  { name: "Analisi e strategia", price: "800,00" },
+  { name: "UX/UI Design", price: "1.500,00" },
+  { name: "Sviluppo sito web", price: "3.200,00" },
+];
 
 /** Splits a heading into masked lines for the rise-in animation. */
 function Lines({ lines }: { lines: ReactNode[] }) {
@@ -116,172 +107,8 @@ function Corner({ tone = "dark" }: { tone?: "dark" | "lime" | "white" | "violet"
   );
 }
 
-/* ---------- Hero mock: a recreation of the public quote page, with fixture data only ---------- */
-
-const mockLines = [
-  { name: "Analisi e strategia", price: "800,00" },
-  { name: "UX/UI Design", price: "1.500,00" },
-  { name: "Sviluppo sito web", price: "3.200,00" },
-];
-
-function HeroStage() {
-  return (
-    <div className="lp-hero-stage" aria-hidden="true">
-      <div className="lp-stage-art">
-        <div className="lp-float lp-float-quotes" data-depth="2.2">
-          <Image src={quotes3d} alt="" sizes="(max-width: 899px) 40vw, 260px" priority />
-        </div>
-        <div className="lp-float lp-float-cover" data-depth="0.6">
-          <div className="lp-bob" style={{ animationDelay: "-2s" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/landing/tpl-bold.webp" alt="" width={320} height={452} fetchPriority="high" />
-          </div>
-        </div>
-        <div className="lp-float lp-float-quote" data-depth="1">
-          <div className="lp-bob">
-            <div className="lp-mock">
-              <div className="lp-mock-bar">
-                <span />
-                <span />
-                <span />
-                <p>quotes.ctrlagency.dev/q/…</p>
-              </div>
-              <div className="lp-mock-body">
-                <div className="lp-mock-head">
-                  <span className="lp-mock-logo">SE</span>
-                  <div>
-                    <p className="lp-mock-from">Studio Esempio</p>
-                    <p className="lp-mock-num">Preventivo PRE-2025-001</p>
-                  </div>
-                  <span className="lp-mock-chip">Da accettare</span>
-                </div>
-                <p className="lp-mock-title">Nuovo sito web</p>
-                <p className="lp-mock-for">Proposta per Cliente Esempio</p>
-                <ul className="lp-mock-lines">
-                  {mockLines.map((line) => (
-                    <li key={line.name}>
-                      <span>{line.name}</span>
-                      <b>€ {line.price}</b>
-                    </li>
-                  ))}
-                </ul>
-                <div className="lp-mock-total">
-                  <span>Totale imponibile</span>
-                  <b>€ 5.500,00</b>
-                </div>
-                <div className="lp-mock-cta">
-                  <span className="lp-mock-accept">
-                    <Check size="1em" strokeWidth={3} /> Accetta preventivo
-                  </span>
-                  <span className="lp-mock-pdf">
-                    <FileDown size="1em" /> PDF
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="lp-float lp-float-accepted" data-depth="1.6">
-          <div className="lp-bob" style={{ animationDelay: "-1s" }}>
-            <div className="lp-toast is-lime">
-              <span className="lp-toast-ico">
-                <Check size="1.1em" strokeWidth={3} />
-              </span>
-              <div>
-                <p>Preventivo accettato</p>
-                <span>Cliente Esempio · adesso</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="lp-float lp-float-paid" data-depth="2">
-          <div className="lp-bob" style={{ animationDelay: "-3s" }}>
-            <div className="lp-toast is-glass">
-              <span className="lp-toast-ico is-orange">
-                <Wallet size="1.1em" strokeWidth={2.4} />
-              </span>
-              <div>
-                <p>Acconto ricevuto</p>
-                <span>IBAN · PayPal · Stripe</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="lp-float lp-float-chips" data-depth="2.6">
-          <PayChip brand="stripe" label="Stripe" className="is-a" />
-          <PayChip brand="paypal" label="PayPal" className="is-b" />
-          <PayChip brand="iban" label="IBAN" className="is-c" />
-        </div>
-        <Badge text="PREVENTIVI CHE CONVINCONO ✺ CTRL® QUOTES ✺ " className="lp-badge-hero" />
-      </div>
-    </div>
-  );
-}
-
-/* ---------- Pricing data straight from src/domain/plans.ts ---------- */
-
-function landingPlans(): LandingPlan[] {
-  const order: PlanId[] = ["starter", "pro", "business"];
-  return order.map((id) => {
-    const plan = plans[id];
-    return {
-      id,
-      name: plan.name.replace(/^Piano /, ""),
-      line: plan.pickerLine,
-      monthlyCents: plan.priceCents,
-      yearlyCents: planYearlyPriceCents(id),
-      yearlyFullCents: yearlyUndiscountedCents(plan.priceCents),
-      limits: [quoteSendDailyLimitLabel(id), teamSeatLimitLabel(id)],
-      includes: plan.includes
-        .filter((item) => item.icon !== "send" && !/nel workspace/i.test(item.label))
-        .map((item) => ({ label: item.label, soon: item.soon })),
-    };
-  });
-}
-
-const faqs = [
-  {
-    q: "Serve la carta di credito per provarlo?",
-    a: `No. Ti registri e hai ${TRIAL} con i limiti del Piano Starter, senza inserire una carta. Scegli un abbonamento solo se vuoi continuare.`,
-  },
-  {
-    q: "Cosa succede quando finisce la prova?",
-    a: "I tuoi preventivi, clienti e servizi restano dove sono. Per continuare a modificarli e inviarne di nuovi scegli il Piano Starter, Pro o Business, mensile o annuale.",
-  },
-  {
-    q: "Il mio cliente deve registrarsi?",
-    a: "No. Riceve un link privato, legge il preventivo da telefono o computer, scarica il PDF e lo accetta online. Tu ricevi una notifica quando lo apre e quando decide.",
-  },
-  {
-    q: "Come vengo pagato?",
-    a: "Scegli tu i metodi nelle impostazioni: bonifico con il tuo IBAN, PayPal oppure carta tramite Stripe. Con Stripe Connect gli incassi arrivano direttamente sul tuo conto, non passano da noi.",
-  },
-  {
-    q: "Gestisce IVA, forfettario e ritenuta?",
-    a: "Sì. Imposti il profilo fiscale del workspace (ordinario, forfettario o estero) e i totali si calcolano da soli, con ritenuta d'acconto e nota sull'imposta di bollo quando servono. Le regole vanno sempre confermate con il tuo commercialista.",
-  },
-  {
-    q: "Posso usare il mio brand?",
-    a: "Sì. Carichi logo e colori nel Brand Kit e scegli tra i template già pronti: Bold Impact, Corporate Executive, Editorial Atelier, Studio Editorial, Swiss Minimal, Monolith, Terra Forma, Voltage Grid, Botanical Editorial, Neon Orbit e Vulcano, inclusi in ogni piano. Ogni preventivo li usa in automatico.",
-  },
-  {
-    q: "Posso lavorare con il mio team?",
-    a: `Sì. Inviti le persone nel workspace: ${teamSeatLimits.starter} posto con Starter, fino a ${teamSeatLimits.pro} con Pro e posti illimitati con Business.`,
-  },
-  {
-    q: "I prezzi includono l'IVA?",
-    a: `No, i prezzi dei piani sono IVA esclusa. L'IVA al ${PLAN_VAT_PERCENT}% si aggiunge al momento del pagamento e la trovi in fattura. Se hai una partita IVA puoi inserirla durante il pagamento.`,
-  },
-  {
-    q: "Posso disdire quando voglio?",
-    a: `Sì. Gestisci, cambi o annulli l'abbonamento da Impostazioni, Abbonamento. Con l'annuale c'è lo sconto di lancio: risparmi fino al ${maxYearlyDiscountPercent()}% rispetto a dodici mesi pagati uno per uno.`,
-  },
-];
-
-const templateOrder: TemplateKey[] = ["bold", "corporate", "editorial", "studio", "minimal", "monolith", "terra", "voltage", "botanical", "neon", "vulcano"];
-
-const marqueeA = ["Preventivi interattivi", "PDF professionale", "Accettazione online", "IBAN", "PayPal", "Stripe", "Brand Kit", "Team"];
-const marqueeB = ["Bold Impact", "Corporate Executive", "Editorial Atelier", "Studio Editorial", "Swiss Minimal", "Monolith", "Terra Forma", "Voltage Grid", "Botanical Editorial", "Neon Orbit", "Vulcano"];
+const marqueeA = ["Preventivi interattivi", "PDF A4", "Firma elettronica", "Acconto e saldo", "SDI e PEC", "Brand Kit", "Team"];
+const marqueeB = ["Swiss Minimal", "Studio Editorial", "Editorial Atelier", "Corporate Executive", "Bold Impact", "Monolith", "Terra Forma", "Voltage Grid", "Botanical Editorial", "Neon Orbit", "Vulcano"];
 
 function Band({ items, tone, reverse = false }: { items: string[]; tone: "lime" | "orange"; reverse?: boolean }) {
   const row = (hidden: boolean) => (
@@ -309,12 +136,13 @@ function Band({ items, tone, reverse = false }: { items: string[]; tone: "lime" 
 export function Landing() {
   const pricingPlans = landingPlans();
   return (
-    <LandingMotion>
+    <div className="lp" id="top">
       <script dangerouslySetInnerHTML={{ __html: landingBootScript }} />
+      <LandingMotion />
       <a className="skip-link visually-hidden" href="#contenuto">
         Vai al contenuto
       </a>
-      <div className="lp-page" id="top">
+      <div className="lp-page">
         {/* ---------------- HERO ---------------- */}
         <section className="lp-hero" aria-labelledby="lp-hero-title">
           <div className="lp-hero-bg" aria-hidden="true">
@@ -345,7 +173,7 @@ export function Landing() {
           <div className="lp-hero-inner" id="contenuto">
             <div className="lp-hero-copy">
               <p className="lp-hero-kicker">
-                <span className="lp-dot" /> {TRIAL}, senza carta
+                <span className="lp-dot" /> {LANDING_TRIAL}, senza carta
               </p>
               <h1 id="lp-hero-title">
                 <span className="lp-line">
@@ -361,8 +189,8 @@ export function Landing() {
                 </span>
               </h1>
               <p className="lp-hero-sub">
-                Crea preventivi con il tuo brand, mandali con un link e lascia che il cliente li <b>legga</b>, li <b>accetti</b> e li <b>paghi</b> online.
-                IVA, forfettario e ritenuta già calcolati.
+                Crea preventivi con il tuo brand, mandali con un link e lascia che il cliente li <b>legga</b>, li <b>firmi</b> e li <b>paghi</b> online.
+                IVA, forfettario, SDI e PEC già in ordine.
               </p>
               <div className="lp-hero-actions">
                 <StartCta label="Inizia la prova gratuita" />
@@ -378,7 +206,7 @@ export function Landing() {
                   <Check size={15} strokeWidth={3} /> Il cliente non si registra
                 </li>
                 <li>
-                  <Check size={15} strokeWidth={3} /> PDF incluso
+                  <Check size={15} strokeWidth={3} /> PDF A4 senza watermark
                 </li>
               </ul>
             </div>
@@ -406,7 +234,7 @@ export function Landing() {
               </span>{" "}
               <Words text="si legge, si" />{" "}
               <span className="lp-pill is-lime">
-                <Words text="accetta" />
+                <Words text="firma" />
               </span>{" "}
               <Words text="e si paga in un unico posto." />{" "}
               <em>
@@ -429,12 +257,11 @@ export function Landing() {
             </div>
 
             <div className="lp-bento">
-              {/* Editor */}
               <article className="lp-tile is-dark is-editor" data-reveal="">
                 <div className="lp-tile-text">
                   <p className="lp-tile-tag">Editor</p>
-                  <h3>Moduli o editor visuale, scegli tu</h3>
-                  <p>Componi il preventivo a blocchi: copertina, servizi, tempistiche, condizioni, firma. Oppure modificalo direttamente sulla pagina.</p>
+                  <h3>Doppio editor, versioni e undo</h3>
+                  <p>Lavori a moduli o direttamente sulla pagina. Ogni modifica si può annullare, e quando la bozza è pronta salvi una versione.</p>
                 </div>
                 <div className="lp-editor-ui" aria-hidden="true">
                   <div className="lp-seg">
@@ -450,16 +277,18 @@ export function Landing() {
                       </li>
                     ))}
                   </ul>
+                  <p className="lp-editor-meta">
+                    <Undo2 size={14} /> Ctrl+Z · versioni salvate
+                  </p>
                 </div>
-                <Badge text="TRASCINA ✺ RIORDINA ✺ PUBBLICA ✺ " className="lp-badge-editor" />
+                <Badge text="MODULI ✺ VISUALE ✺ VERSIONI ✺ " className="lp-badge-editor" />
               </article>
 
-              {/* Link di accettazione */}
               <article className="lp-tile is-lime is-link" data-reveal="">
                 <div className="lp-tile-text">
-                  <p className="lp-tile-tag">Accettazione online</p>
-                  <h3>Un link, un clic, preventivo accettato</h3>
-                  <p>Il cliente apre il link privato, legge, scarica il PDF e accetta. Niente account, niente stampe da firmare.</p>
+                  <p className="lp-tile-tag">Link cliente</p>
+                  <h3>Un link, il cliente legge e firma</h3>
+                  <p>Il cliente apre il link privato, legge, scarica il PDF e firma con consenso esplicito. Niente account, niente stampe.</p>
                 </div>
                 <div className="lp-phone" aria-hidden="true">
                   <Image src={handPhone} alt="" sizes="(max-width: 899px) 70vw, 320px" className="lp-phone-img" />
@@ -469,7 +298,7 @@ export function Landing() {
                       <span className="lp-mock-logo">SE</span>
                       <span>
                         <b>Studio Esempio</b>
-                        <small>PRE-2025-001</small>
+                        <small>{LANDING_QUOTE_CODE}</small>
                       </span>
                     </div>
                     <p className="lp-phone-title">Nuovo sito web</p>
@@ -485,9 +314,9 @@ export function Landing() {
                       Totale <b>€ 5.500,00</b>
                     </p>
                     <span className="lp-accept-btn">
-                      <span className="is-idle">Accetta</span>
+                      <span className="is-idle">Firma</span>
                       <span className="is-done">
-                        <Check size="1.1em" strokeWidth={3} /> Accettato
+                        <Check size="1.1em" strokeWidth={3} /> Firmato
                       </span>
                     </span>
                     <MousePointer2 className="lp-accept-cursor" size={22} fill="#111" />
@@ -495,71 +324,56 @@ export function Landing() {
                 </div>
               </article>
 
-              {/* PDF */}
               <article className="lp-tile is-white is-pdf" data-reveal="">
                 <div className="lp-tile-text">
-                  <p className="lp-tile-tag">PDF</p>
-                  <h3>PDF professionale</h3>
-                  <p>Stesso layout del link, pronto da allegare o stampare.</p>
+                  <p className="lp-tile-tag">PDF A4</p>
+                  <h3>Stesso foglio, sul web e in PDF</h3>
+                  <p>Parità pixel-perfect tra pagina e PDF A4. Nessun watermark sul documento inviato.</p>
                 </div>
                 <div className="lp-pdf-stack" aria-hidden="true">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/landing/tpl-corporate-2.webp" alt="" width={320} height={452} loading="lazy" />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/landing/tpl-corporate.webp" alt="" width={320} height={452} loading="lazy" />
-                  <span className="lp-pdf-tag">PDF</span>
+                  <span className="lp-pdf-tag">A4</span>
                 </div>
               </article>
 
-              {/* Pagamenti */}
               <article className="lp-tile is-violet is-pay" data-reveal="">
                 <div className="lp-tile-text">
-                  <p className="lp-tile-tag">Pagamenti</p>
-                  <h3>Incassa subito l&apos;acconto</h3>
+                  <p className="lp-tile-tag">Firma e pagamenti</p>
+                  <h3>Firma, acconto e saldo con Stripe</h3>
                 </div>
                 <ul className="lp-pay-list">
+                  <li>
+                    <PayChip brand="stripe" label="Stripe" className="is-inline" /> Acconto e saldo con carta
+                  </li>
                   <li>
                     <PayChip brand="iban" label="IBAN" className="is-inline" /> Bonifico IBAN
                   </li>
                   <li>
                     <PayChip brand="paypal" label="PayPal" className="is-inline" /> PayPal
                   </li>
-                  <li>
-                    <PayChip brand="stripe" label="Stripe" className="is-inline" /> Carta con Stripe
-                  </li>
                 </ul>
-                <div className="lp-pay-stickers" aria-hidden="true">
-                  <PayChip brand="stripe" label="Stripe" className="is-a" />
-                  <PayChip brand="paypal" label="PayPal" className="is-b" />
-                </div>
-                <p className="lp-tile-foot">Scegli i metodi quando invii il preventivo.</p>
+                <p className="lp-tile-foot">La firma resta tracciata. Stripe Connect versa sul tuo conto.</p>
               </article>
 
-              {/* Clienti e servizi */}
-              <article className="lp-tile is-white is-crm" data-reveal="">
+              <article className="lp-tile is-white is-pro" data-reveal="">
                 <div className="lp-tile-text">
-                  <p className="lp-tile-tag">Clienti e servizi</p>
-                  <h3>Rubrica e catalogo sempre pronti</h3>
+                  <p className="lp-tile-tag">Produttività</p>
+                  <h3>Scorciatoie da lavoro vero</h3>
                 </div>
-                <ul className="lp-crm-list" aria-hidden="true">
-                  {[
-                    ["CE", "Cliente Esempio", "Azienda"],
-                    ["SD", "Studio Demo", "Professionista"],
-                    ["BD", "Bottega Demo", "Azienda"],
-                  ].map(([ini, name, kind], i) => (
-                    <li key={name}>
-                      <span className={`lp-av is-${i}`}>{ini}</span>
-                      <span>
-                        <b>{name}</b>
-                        <small>{kind}</small>
-                      </span>
-                    </li>
-                  ))}
+                <ul className="lp-pro-list" aria-hidden="true">
+                  <li>
+                    <Command size={16} /> Cmd+K
+                  </li>
+                  <li>Bozza veloce</li>
+                  <li>Azioni multiple</li>
+                  <li>Dark Mode in /app</li>
                 </ul>
-                <p className="lp-tile-foot">Importi i clienti da CSV e riusi i servizi con un clic.</p>
+                <p className="lp-tile-foot">Palette comandi, bozza in un clic e tema scuro nell&apos;app.</p>
               </article>
 
-              {/* Grafici */}
               <article className="lp-tile is-dark is-chart" data-reveal="">
                 <span className="lp-notch" />
                 <Corner tone="lime" />
@@ -576,7 +390,6 @@ export function Landing() {
                 </svg>
               </article>
 
-              {/* Team */}
               <article className="lp-tile is-orange is-team" data-reveal="">
                 <div className="lp-tile-text">
                   <p className="lp-tile-tag">Team</p>
@@ -595,35 +408,33 @@ export function Landing() {
                 </p>
               </article>
 
-              {/* Fisco */}
               <article className="lp-tile is-paper is-tax" data-reveal="">
                 <div className="lp-tile-text">
-                  <p className="lp-tile-tag">Fisco italiano</p>
+                  <p className="lp-tile-tag">Fisco e B2B italiano</p>
                   <h3>
                     I conti tornano, <em>sempre</em>
                   </h3>
-                  <p>Profilo fiscale del workspace e totali calcolati al centesimo.</p>
+                  <p>P.IVA, Codice SDI e PEC sul cliente azienda. Totali al centesimo, regime per regime.</p>
                 </div>
-                <ul className="lp-chips" aria-label="Regimi e voci gestite">
-                  {["IVA ordinaria", "Regime forfettario", "Ritenuta d'acconto", "Imposta di bollo", "Clienti esteri", "Canoni mensili e annuali"].map((chip) => (
+                <ul className="lp-chips" aria-label="Dati B2B e voci fiscali">
+                  {["P.IVA", "Codice SDI", "PEC", "IVA ordinaria", "Regime forfettario", "Ritenuta d'acconto", "Imposta di bollo"].map((chip) => (
                     <li key={chip}>{chip}</li>
                   ))}
                 </ul>
               </article>
 
-              {/* Notifiche */}
               <article className="lp-tile is-blue is-notify" data-reveal="">
                 <div className="lp-tile-text">
                   <p className="lp-tile-tag">Notifiche</p>
                   <h3>Sai quando lo apre</h3>
-                  <p>Una notifica quando il cliente apre il preventivo, quando lo accetta e quando paga.</p>
+                  <p>Una notifica quando il cliente apre il preventivo, quando firma e quando paga acconto o saldo.</p>
                 </div>
                 <ul className="lp-notify-list" aria-hidden="true">
                   <li>
                     <Eye size={16} /> Preventivo aperto
                   </li>
                   <li>
-                    <Check size={16} strokeWidth={3} /> Preventivo accettato
+                    <Check size={16} strokeWidth={3} /> Preventivo firmato
                   </li>
                   <li>
                     <Bell size={16} /> Pagamento ricevuto
@@ -631,6 +442,15 @@ export function Landing() {
                 </ul>
               </article>
             </div>
+
+            <ul className="lp-trust" aria-label="Conformità e prodotto">
+              <li>P.IVA, SDI e PEC</li>
+              <li>Forfettario, ordinario, ritenuta, bollo</li>
+              <li>Firma tracciata con consenso</li>
+              <li>Acconto e saldo Stripe</li>
+              <li>Web e PDF A4 identici</li>
+              <li>Zero watermark</li>
+            </ul>
           </div>
         </section>
 
@@ -650,26 +470,11 @@ export function Landing() {
                 <Lines lines={[<><span className="lp-pill is-lime">11 template</span></>, "già pronti"]} />
               </h2>
               <p className="lp-tpl-lead">
-                Zero impaginazione: scegli lo stile, il contenuto si adatta e logo e colori arrivano dal tuo Brand Kit. Gli undici stili sono inclusi in ogni piano,
-                Starter compreso.
+                Starter e la prova includono Swiss Minimal e Studio Editorial. Pro ne include 5. Business tutti gli 11, anche i prossimi.
+                Fuori piano sblocchi un template per {TEMPLATE_UNLOCK_EURO} € una tantum, senza vincolo.
               </p>
             </div>
-            <div className="lp-tpl-fan">
-              {templateOrder.map((key) => (
-                <figure key={key} className="lp-tpl-card">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/landing/tpl-${key}.webp`} alt={`Copertina di esempio del template ${templateInfo[key].name}`} width={320} height={452} loading="lazy" />
-                  <figcaption>
-                    <b>{templateInfo[key].name}</b>
-                    <span>
-                      {templateInfo[key].swatches.map((c) => (
-                        <i key={c} style={{ background: c }} />
-                      ))}
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            <TemplateGallery />
           </div>
         </section>
 
@@ -698,12 +503,12 @@ export function Landing() {
                 <span className="lp-step-num">02</span>
                 <h3>Componi il preventivo</h3>
                 <p>Scegli cliente e servizi, sistema i moduli o lavora nell&apos;editor visuale. Prezzi e imposte si calcolano da soli.</p>
-                <Sticker className="lp-sticker-step">Template inclusi</Sticker>
+                <Sticker className="lp-sticker-step">Template del piano</Sticker>
               </li>
               <li className="lp-step is-orange" data-reveal="">
                 <span className="lp-step-num">03</span>
-                <h3>Invia e incassa</h3>
-                <p>Mandi il link per email o lo copi dove vuoi. Il cliente accetta online e paga con IBAN, PayPal o Stripe.</p>
+                <h3>Invia, firma e incassa</h3>
+                <p>Mandi il link per email o lo copi dove vuoi. Il cliente firma online e paga acconto o totale con IBAN, PayPal o Stripe.</p>
                 <Sticker className="lp-sticker-step">Notifiche in tempo reale</Sticker>
               </li>
             </ol>
@@ -724,14 +529,14 @@ export function Landing() {
                 <span>05</span> Prezzi
               </p>
               <h2 id="lp-price-title" className="lp-display" data-split="">
-                <Lines lines={["Prezzi chiari,", <><span className="lp-pill is-lime">{TRIAL}</span></>]} />
+                <Lines lines={["Prezzi chiari,", <><span className="lp-pill is-lime">{LANDING_TRIAL}</span></>]} />
               </h2>
             </div>
             <PricingPlans
               plans={pricingPlans}
               savingsLabel={yearlySavingsLabel}
               launchLine={YEARLY_LAUNCH_LINE}
-              trialLine={`Ogni account parte con ${TRIAL} ai limiti del Piano Starter. Nessuna carta per iniziare, l'abbonamento parte solo se lo attivi. ${PLAN_VAT_NOTE}`}
+              trialLine={`Ogni account parte con ${LANDING_TRIAL} ai limiti del Piano Starter. Nessuna carta per iniziare, l'abbonamento parte solo se lo attivi. Un template fuori piano si sblocca per ${TEMPLATE_UNLOCK_EURO} € una tantum. ${PLAN_VAT_NOTE}`}
               ctas={{
                 starter: <StartCta label="Prova gratis" className="lp-btn lp-btn-dark lp-btn-block" />,
                 pro: <StartCta label="Inizia con Pro" className="lp-btn lp-btn-dark lp-btn-block" />,
@@ -752,11 +557,11 @@ export function Landing() {
                 <Lines lines={["Domande", <><span className="lp-pill is-orange">frequenti</span></>]} />
               </h2>
               <p className="lp-faq-lead">
-                Non trovi la risposta? Scrivici a <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+                Non trovi la risposta? Scrivici a <a href={`mailto:${LANDING_SUPPORT_EMAIL}`}>{LANDING_SUPPORT_EMAIL}</a>.
               </p>
               <Badge text="RISPOSTE CHIARE ✺ ZERO SORPRESE ✺ " className="lp-badge-faq" />
             </div>
-            <Faq items={faqs} />
+            <Faq items={landingFaqs} />
           </div>
         </section>
 
@@ -769,10 +574,10 @@ export function Landing() {
           <div className="lp-final-art" aria-hidden="true">
             <span className="lp-final-shape" />
             <div className="lp-final-persona" data-speed="0.35">
-              <Image src={personaHero} alt="" sizes="(max-width: 899px) 60vw, 520px" />
+              <Image src={personaHero} alt="" sizes="(max-width: 899px) 60vw, 520px" loading="lazy" />
             </div>
             <div className="lp-final-quotes" data-speed="1.1">
-              <Image src={quotes3d} alt="" sizes="(max-width: 899px) 30vw, 240px" />
+              <Image src={quotes3d} alt="" sizes="(max-width: 899px) 30vw, 240px" loading="lazy" />
             </div>
           </div>
           <div className="lp-wrap lp-final-inner">
@@ -781,7 +586,7 @@ export function Landing() {
               <Lines lines={["Il prossimo", <>preventivo <span className="lp-pill is-violet">convince</span></>]} />
             </h2>
             <p>
-              Prova CTRL® Quotes per {TRIAL}, con i limiti del Piano Starter. Senza carta.
+              Prova CTRL® Quotes per {LANDING_TRIAL}, con i limiti del Piano Starter. Senza carta.
             </p>
             <div className="lp-final-actions">
               <StartCta label="Crea il tuo account" className="lp-btn lp-btn-dark lp-btn-lg" />
@@ -797,17 +602,15 @@ export function Landing() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/logo.png" alt="CTRL® Quotes" width={150} height={33} loading="lazy" />
               <p>Preventivi interattivi per freelance, studi e piccole imprese.</p>
-              <a className="lp-footer-mail" href={`mailto:${SUPPORT_EMAIL}`}>
-                <Mail size={16} /> {SUPPORT_EMAIL}
+              <a className="lp-footer-mail" href={`mailto:${LANDING_SUPPORT_EMAIL}`}>
+                <Mail size={16} /> {LANDING_SUPPORT_EMAIL}
               </a>
             </div>
             <nav aria-label="Link legali" className="lp-footer-links">
               <a href="/privacy">Privacy</a>
               <a href="/termini">Termini</a>
               <a href="/privacy#cookie">Cookie</a>
-              <a href="/login" data-lp-leave="">
-                Accedi
-              </a>
+              <a href="/login">Accedi</a>
             </nav>
           </div>
           <div className="lp-wrap lp-footer-bottom">
@@ -819,6 +622,6 @@ export function Landing() {
           <FooterWordmark />
         </footer>
       </div>
-    </LandingMotion>
+    </div>
   );
 }

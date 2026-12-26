@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Landing } from "@/components/landing/landing";
+import { landingJsonLd } from "@/domain/landing";
 import { SITE_URL } from "@/domain/site";
 import "@/styles/landing.css";
 
@@ -27,5 +28,14 @@ export const metadata: Metadata = {
 
 /** Public landing at the site root. The app lives under /app. */
 export default function HomePage() {
-  return <Landing />;
+  const jsonLd = landingJsonLd();
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+      <Landing />
+    </>
+  );
 }

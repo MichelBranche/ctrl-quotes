@@ -38,12 +38,12 @@ export default defineConfig({
     { name: "setup", testMatch: /setup\.ts/ },
     {
       name: "public-desktop",
-      testMatch: /public\.spec\.ts/,
+      testMatch: /(?:public|landing-public)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
     {
       name: "public-mobile",
-      testMatch: /public\.spec\.ts/,
+      testMatch: /(?:public|landing-public)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 375, height: 812 } },
     },
     {
