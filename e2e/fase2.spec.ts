@@ -242,7 +242,7 @@ test("template: preferiti e predefinito persistono", async ({ page }, testInfo) 
   const { mobile } = tag(testInfo);
   await page.goto("/app/templates");
   await expect(page.getByRole("heading", { level: 1, name: "Libreria template" })).toBeVisible();
-  for (const name of ["Swiss Minimal", "Studio Editorial", "Editorial Atelier", "Corporate Executive", "Bold Impact"]) {
+  for (const name of ["Swiss Minimal", "Studio Editorial", "Editorial Atelier", "Corporate Executive", "Bold Impact", "Monolith", "Terra Forma", "Voltage Grid", "Botanical Editorial", "Neon Orbit", "Vulcano"]) {
     await expect(page.getByRole("link", { name: `Dettagli del template ${name}` })).toBeVisible();
   }
   const fav = page.getByRole("button", { name: /Bold Impact (ai|dai) preferiti/ });

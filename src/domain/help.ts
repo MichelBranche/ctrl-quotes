@@ -156,7 +156,7 @@ export const helpTopics: HelpTopic[] = [
     sections: [
       {
         title: "I template disponibili",
-        body: "Cinque template su pagine A4: Swiss Minimal, Studio Editorial, Editorial Atelier, Corporate Executive e Bold Impact. Lo stesso template disegna l'anteprima, la pagina del cliente e il PDF.",
+        body: "Undici template su pagine A4: Swiss Minimal, Studio Editorial, Editorial Atelier, Corporate Executive, Bold Impact, Monolith, Terra Forma, Voltage Grid, Botanical Editorial, Neon Orbit e Vulcano. Lo stesso template disegna l'anteprima, la pagina del cliente e il PDF.",
       },
       {
         title: "Preferiti e predefinito",
@@ -286,7 +286,7 @@ export const helpUpdates: HelpUpdate[] = [
 export type HelpResource = { title: string; body: string; href: string };
 
 export const helpResources: HelpResource[] = [
-  { title: "Galleria template", body: "Sfoglia i cinque template e scegli il predefinito.", href: "/app/templates" },
+  { title: "Galleria template", body: "Sfoglia gli undici template e scegli il predefinito.", href: "/app/templates" },
   { title: "Confronta i piani", body: "Limiti e funzioni di Starter, Pro e Business.", href: "/app/settings/billing/compare" },
   { title: "Termini di servizio", body: "Le condizioni d'uso di CTRL® Quotes.", href: "/termini" },
   { title: "Privacy e cookie", body: "Come trattiamo i dati tuoi e dei tuoi clienti.", href: "/privacy" },

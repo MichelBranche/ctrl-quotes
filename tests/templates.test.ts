@@ -14,7 +14,7 @@ function pages(pdf: Buffer): number {
 }
 
 describe("template premium", () => {
-  it("rende i cinque template in PDF A4 con copertina e pagine interne", async () => {
+  it("rende gli undici template in PDF A4 con copertina e pagine interne", async () => {
     for (const key of templateKeys) {
       const pdf = await renderQuotePdf(demoSnapshot(key), { images: new Map(), watermark: null, versionLabel: "v1.0" });
       expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
@@ -24,7 +24,7 @@ describe("template premium", () => {
         fs.writeFileSync(path.join(out, `${key}.pdf`), pdf);
       }
     }
-  }, 120_000);
+  }, 180_000);
 
   it("regge 18 voci, titolo lungo e un logo SVG", async () => {
     const many = Array.from({ length: 3 }, () => demoServices()).flat();
@@ -35,12 +35,14 @@ describe("template premium", () => {
       expect(pages(pdf)).toBeGreaterThanOrEqual(4);
       if (out) fs.writeFileSync(path.join(out, `${key}-stress.pdf`), pdf);
     }
-  }, 120_000);
+  }, 180_000);
 
   it("calcola il grafico dei costi dagli importi reali", () => {
     const breakdown = computeBreakdown(demoSnapshot("corporate"));
     expect(breakdown.map((item) => item.percent)).toEqual(["49%", "23%", "12%", "9%", "6%"]);
     expect(breakdown.reduce((sum, item) => sum + item.cents, 0)).toBe(650_000);
+    const shares = breakdown.map((item) => Number.parseInt(item.percent, 10));
+    expect(shares.reduce((sum, value) => sum + value, 0)).toBeGreaterThanOrEqual(99);
   });
 
   it("tiene le opzioni fuori dal totale e separa una tantum e canone", () => {

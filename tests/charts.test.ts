@@ -250,11 +250,11 @@ describe("blocchi grafico nel documento", () => {
     expect(section.a11y.summary).toContain("totale € 6.500,00");
   });
 
-  it("i quattro grafici vanno in stampa nei cinque template", async () => {
+  it("i quattro grafici vanno in stampa negli undici template", async () => {
     for (const key of templateKeys) {
       const snapshot = withCharts(demoSnapshot(key), [newBlock("chartCosts"), { ...newBlock("chartCosts"), variant: "pie" } as QuoteBlock, newBlock("chartBars"), newBlock("chartTimeline"), newBlock("chartPayments")]);
       const pdf = await renderQuotePdf(snapshot, { images: new Map(), watermark: null });
       expect(pdf.byteLength).toBeGreaterThan(10_000);
     }
-  }, 120_000);
+  }, 180_000);
 });

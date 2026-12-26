@@ -298,7 +298,7 @@ describe("motore preventivi", () => {
     expect((await uploadQuoteImage(db, alpha, id, { bytes: tinyPng, filename: "a.png" })).ok).toBe(true);
   });
 
-  it("genera un PDF vettoriale per ognuno dei cinque template", async () => {
+  it("genera un PDF vettoriale per ognuno degli undici template", async () => {
     must(await saveFiscal(db, alpha, { taxProfile: "ordinario", defaultTaxRateBp: 2200, defaultPriceMode: "net", stampDutyNote: true }));
     must(await setLogo(db, alpha, { bytes: tinyPng, filename: "logo.png" }));
     const { id } = await newQuote();
@@ -308,7 +308,7 @@ describe("motore preventivi", () => {
       expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
       expect(pdf.length).toBeGreaterThan(3000);
     }
-  }, 60_000);
+  }, 120_000);
 
   it("copia da catalogo crea righe complete", () => {
     const copied = lineFromCatalog({ id: "c1", name: "Hosting", description: null, unit: "mese", unitPriceCents: 2500, priceMode: "net", taxRateBp: 2200, taxNature: null, billing: "mensile", periods: 12 });
