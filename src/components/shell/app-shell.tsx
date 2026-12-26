@@ -46,9 +46,9 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
   const canDeleteAny = data.workspaces.length > 1;
 
   return (
-    // One transition provider for the whole app: every in-app link (sidebar, logo, cards) tears the current view down
-    // before navigating, and every view builds up on arrival (section-transition.tsx).
-    <SectionTransitionProvider interceptLinks>
+    // One transition provider for the whole app: every view eases in on arrival (section-transition.tsx).
+    // Nav links navigate immediately; the entrance never holds the click.
+    <SectionTransitionProvider>
       <div className={cn("shell", collapsed && "is-collapsed")}>
         <a className="skip-link visually-hidden" href="#content">
           {messages.skip}

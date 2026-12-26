@@ -9,7 +9,7 @@
   margin: calc(-1 * var(--ss-bleed));
   padding: var(--ss-bleed);
 }
-/* Clip only while the cards slide in from 160px away (useMoving): at rest shadows are never cut. */
+/* Clip only while the cards ease in (useMoving): at rest shadows are never cut. */
 .ss-grid.is-moving { overflow: clip; }
 @media (max-width: 1023px) { .ss-page { --ss-bleed: 16px; } }
 

@@ -14,7 +14,7 @@ const inter = Inter({
 
 /** App font: Satoshi (Fontshare, free licence), self-hosted. */
 const satoshi = localFont({
-  src: "./fonts/Satoshi-Variable.ttf",
+  src: "./fonts/Satoshi-Variable.woff2",
   weight: "300 900",
   display: "swap",
   variable: "--font-satoshi",

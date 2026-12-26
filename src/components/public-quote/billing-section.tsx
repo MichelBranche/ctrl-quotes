@@ -56,7 +56,7 @@ export function PublicBillingSection({ token, billing }: { token: string; billin
   }
 
   return (
-    <section className="pq-card pq-bill" aria-label="Fatturazione">
+    <section id="fatturazione" className="pq-card pq-bill" aria-label="Fatturazione">
       <span className="pq-eyebrow">Fatturazione</span>
       <h3 className="pq-bill-mode">
         <ReceiptText size={16} aria-hidden="true" /> {billingModeLabel[billing.billingMode]}

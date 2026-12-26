@@ -32,6 +32,10 @@ export const rateRules = {
   inviteEmail: { name: "invite-email", limit: 3, windowSec: 86400 },
   /** Stripe Checkout and Customer Portal sessions: per user. */
   checkout: { name: "stripe-checkout", limit: 8, windowSec: 600 },
+  /** Public quote card checkout: per IP. Creating a Stripe session is expensive. */
+  quoteCheckout: { name: "q-checkout", limit: 8, windowSec: 600 },
+  /** Same checkout, per public link. */
+  linkCheckout: { name: "q-link-checkout", limit: 6, windowSec: 600 },
 } as const satisfies Record<string, RateRule>;
 
 export type RateResult = { ok: boolean; remaining: number; resetAt: number };

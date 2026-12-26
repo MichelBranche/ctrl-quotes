@@ -13,6 +13,7 @@ import {
   quoteDrafts,
   quoteEvents,
   quoteNumberSequences,
+  quotePublicLinks,
   quotes,
   quoteVersions,
   templates,
@@ -48,6 +49,7 @@ import { lockedChange, lockedChangeMessage } from "@/domain/locks";
 import { asQuoteStatus, isEditable, type QuoteFilter, type QuoteStatus } from "@/domain/quote-status";
 import { authorize, conflict, invalid, notFound, ok, type Actor, type Failure, type Result } from "@/server/access";
 import { writeAuditLog } from "@/server/audit";
+import { revealPublicLinkUrl } from "@/server/public-links";
 import { getWorkspaceConfig, type WorkspaceConfig } from "@/server/settings";
 
 export type QuoteRow = {
@@ -63,6 +65,7 @@ export type QuoteRow = {
   updatedAt: Date;
   createdAt: Date;
   versionCount: number;
+  hasPublicLink: boolean;
 };
 
 export type QuoteList = {
@@ -393,7 +396,10 @@ function fiscalOf(config: WorkspaceConfig): { taxProfile: TaxProfile; stampDutyN
   return { taxProfile: config.workspace.taxProfile, stampDutyNote: config.settings.stampDutyNote };
 }
 
-export type QuoteListQuery = { q?: string; filter?: QuoteFilter; page?: number; pageSize?: number; clientId?: string };
+export const quoteSorts = ["updated", "-updated", "total", "-total", "status", "-status", "client", "-client"] as const;
+export type QuoteSort = (typeof quoteSorts)[number];
+
+export type QuoteListQuery = { q?: string; filter?: QuoteFilter; page?: number; pageSize?: number; clientId?: string; sort?: QuoteSort };
 
 const listColumns = {
   id: quotes.id,
@@ -408,6 +414,7 @@ const listColumns = {
   updatedAt: quotes.updatedAt,
   createdAt: quotes.createdAt,
   versionCount: sql<number>`(select count(*) from ${quoteVersions} where ${quoteVersions.workspaceId} = ${quotes.workspaceId} and ${quoteVersions.quoteId} = ${quotes.id})`,
+  hasPublicLink: sql<number>`exists (select 1 from ${quotePublicLinks} where ${quotePublicLinks.workspaceId} = ${quotes.workspaceId} and ${quotePublicLinks.quoteId} = ${quotes.id} and ${quotePublicLinks.revokedAt} is null)`,
 };
 
 function joinClient() {
@@ -425,8 +432,45 @@ function searchCondition(q: string | undefined): SQL | undefined {
   );
 }
 
-function toRow(row: Omit<QuoteRow, "status" | "versionCount"> & { status: string; versionCount: number | string }): QuoteRow {
-  return { ...row, status: asQuoteStatus(row.status), versionCount: Number(row.versionCount) };
+function toRow(
+  row: Omit<QuoteRow, "status" | "versionCount" | "hasPublicLink"> & { status: string; versionCount: number | string; hasPublicLink: number | string | boolean },
+): QuoteRow {
+  return { ...row, status: asQuoteStatus(row.status), versionCount: Number(row.versionCount), hasPublicLink: Boolean(Number(row.hasPublicLink)) };
+}
+
+const statusRank = sql`case ${quotes.status}
+  when 'draft' then 0
+  when 'pending' then 1
+  when 'changes_requested' then 2
+  when 'accepted' then 3
+  when 'rejected' then 4
+  when 'expired' then 5
+  when 'revoked' then 6
+  else 7 end`;
+
+function quoteOrder(sort: QuoteSort): SQL[] {
+  switch (sort) {
+    case "updated":
+      return [desc(quotes.updatedAt), desc(quotes.id)];
+    case "-updated":
+      return [asc(quotes.updatedAt), asc(quotes.id)];
+    case "total":
+      return [desc(quotes.totalCents), desc(quotes.id)];
+    case "-total":
+      return [asc(quotes.totalCents), asc(quotes.id)];
+    case "status":
+      return [asc(statusRank), desc(quotes.updatedAt)];
+    case "-status":
+      return [desc(statusRank), desc(quotes.updatedAt)];
+    case "client":
+      return [asc(sql`lower(coalesce(${clients.name}, ''))`), desc(quotes.updatedAt)];
+    case "-client":
+      return [desc(sql`lower(coalesce(${clients.name}, ''))`), desc(quotes.updatedAt)];
+    default: {
+      const exhaustive: never = sort;
+      throw new Error(`Ordinamento non gestito: ${String(exhaustive)}`);
+    }
+  }
 }
 
 export async function listQuotes(db: AppDatabase, actor: Actor, query: QuoteListQuery = {}): Promise<Result<QuoteList>> {
@@ -435,6 +479,7 @@ export async function listQuotes(db: AppDatabase, actor: Actor, query: QuoteList
   const filter = query.filter ?? "all";
   const pageSize = Math.min(Math.max(query.pageSize ?? 20, 1), PAGE_MAX);
   const page = Math.max(query.page ?? 1, 1);
+  const sort = query.sort ?? "updated";
   const base = [eq(quotes.workspaceId, actor.workspaceId), isNull(quotes.deletedAt)];
   const search = searchCondition(query.q);
   const status = filter === "all" ? undefined : eq(quotes.status, filter);
@@ -445,7 +490,7 @@ export async function listQuotes(db: AppDatabase, actor: Actor, query: QuoteList
       .from(quotes)
       .leftJoin(clients, joinClient())
       .where(where)
-      .orderBy(desc(quotes.updatedAt), desc(quotes.id))
+      .orderBy(...quoteOrder(sort))
       .limit(pageSize)
       .offset((page - 1) * pageSize),
     db.select({ value: count() }).from(quotes).leftJoin(clients, joinClient()).where(where),
@@ -470,6 +515,25 @@ export async function listQuotes(db: AppDatabase, actor: Actor, query: QuoteList
     counts,
     workspaceTotal: workspaceRows[0]?.value ?? 0,
   });
+}
+
+/** Existing public URL for "Copia link pubblico", without creating or regenerating a link. */
+export async function revealQuotePublicUrl(db: AppDatabase, actor: Actor, quoteId: string): Promise<Result<{ url: string }>> {
+  const access = await authorize(db, actor, "quotes.read");
+  if (!access.ok) return access;
+  const quote = await findQuote(db, actor.workspaceId, quoteId);
+  if (!quote) return notFound("Preventivo non trovato.");
+  const rows = await db
+    .select({ id: quotePublicLinks.id })
+    .from(quotePublicLinks)
+    .where(and(eq(quotePublicLinks.workspaceId, actor.workspaceId), eq(quotePublicLinks.quoteId, quoteId), isNull(quotePublicLinks.revokedAt)))
+    .orderBy(desc(quotePublicLinks.createdAt))
+    .limit(1);
+  const link = rows[0];
+  if (!link) return notFound("Questo preventivo non ha ancora un link pubblico.");
+  const url = await revealPublicLinkUrl(db, actor.workspaceId, link.id);
+  if (!url) return notFound("Il link pubblico non è più disponibile. Rigeneralo dall'editor.");
+  return ok({ url });
 }
 
 /** Quote history shown in the client page. */

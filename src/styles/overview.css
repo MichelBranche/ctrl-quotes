@@ -205,7 +205,7 @@
 }
 
 /* Build up / tear down (overview-motion.tsx). The stage adds no box of its own (layout identical to before) and clips
-   only while cards slide (they start 160px away: no scrollbar flash); at rest overflow is visible, shadows are whole. */
+   only while cards ease in (short travel: no scrollbar flash); at rest overflow is visible, shadows are whole. */
 .ov-stage.is-moving { overflow: clip; }
 .ov.is-leaving { pointer-events: none; }
 .ov-kpi, .ov-templates, .ov-setup { transition: box-shadow 0.35s ease; }

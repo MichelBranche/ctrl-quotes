@@ -69,7 +69,7 @@ export function PublicPaymentSection({ token, payment }: { token: string; paymen
 
   if (payment.lockedByInvoice) {
     return (
-      <section className="pq-card pq-pay" aria-label="Pagamento">
+      <section id="pagamento" className="pq-card pq-pay" aria-label="Pagamento">
         <span className="pq-eyebrow">Pagamento</span>
         <p className="pq-total">
           {formatEuro(payment.isDeposit ? payment.amountDueCents : payment.totalCents)}
@@ -87,7 +87,7 @@ export function PublicPaymentSection({ token, payment }: { token: string; paymen
   const paypal = selected?.paypal ?? payment.paypal;
 
   return (
-    <section className="pq-card pq-pay" aria-label="Pagamento">
+    <section id="pagamento" className="pq-card pq-pay" aria-label="Pagamento">
       <span className="pq-eyebrow">
         {paid ? "Pagamento" : selected?.label ?? (payment.isDeposit ? "Acconto richiesto" : "Importo da pagare")}
         {payment.invoiceNumber ? ` · Fattura ${payment.invoiceNumber}` : null}

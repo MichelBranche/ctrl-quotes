@@ -131,10 +131,10 @@ const icons: Record<PlanIcon, ReactNode> = {
 
 /** Where a card comes from (and goes back to): offsets in px. */
 type Dir = { x: number; y: number };
-const FROM_BOTTOM: Dir = { x: 0, y: 150 };
-const FROM_TOP: Dir = { x: 0, y: -140 };
-const FROM_RIGHT: Dir = { x: 160, y: 0 };
-const FROM_LEFT: Dir = { x: -160, y: 0 };
+const FROM_BOTTOM: Dir = { x: 0, y: 12 };
+const FROM_TOP: Dir = { x: 0, y: -10 };
+const FROM_RIGHT: Dir = { x: 10, y: 0 };
+const FROM_LEFT: Dir = { x: -10, y: 0 };
 
 /**
  * Direction map per view, in grid order. Piani: hero from below, Starter from the right, Pro from above, Business from
@@ -147,7 +147,7 @@ const dirs = {
   plan: { hero: FROM_BOTTOM, price: FROM_RIGHT, includes: FROM_TOP, next: FROM_RIGHT },
 } as const;
 
-const enterSpring = { type: "spring", stiffness: 260, damping: 28, mass: 0.9 } as const;
+const enterSpring = { type: "spring", stiffness: 420, damping: 36, mass: 0.7 } as const;
 
 /** Shared motion presets for this section only. Reduced motion: no sliding, views just switch. */
 function useBillingMotion() {
@@ -157,8 +157,8 @@ function useBillingMotion() {
     ? { hidden: {}, show: {}, exit: {} }
     : {
         hidden: {},
-        show: { transition: { staggerChildren: 0.09, delayChildren: 0.02 } },
-        exit: { transition: { staggerChildren: 0.06, staggerDirection: -1 } },
+        show: { transition: { staggerChildren: 0.025, delayChildren: 0.02 } },
+        exit: { transition: { staggerChildren: 0, staggerDirection: -1 } },
       };
   const item: Variants = reduced
     ? {
@@ -167,11 +167,11 @@ function useBillingMotion() {
         exit: { opacity: 1, x: 0, y: 0, scale: 1 },
       }
     : {
-        hidden: (dir: Dir = FROM_BOTTOM) => ({ opacity: 0, x: dir.x, y: dir.y, scale: 0.96 }),
-        show: { opacity: 1, x: 0, y: 0, scale: 1, transition: { ...enterSpring, opacity: { duration: 0.35, ease } } },
-        exit: (dir: Dir = FROM_BOTTOM) => ({ opacity: 0, x: dir.x, y: dir.y, scale: 0.96, transition: { duration: 0.34, ease: [0.55, 0, 0.75, 0.2] } }),
+        hidden: (dir: Dir = FROM_BOTTOM) => ({ opacity: 0, x: dir.x, y: dir.y, scale: 0.995 }),
+        show: { opacity: 1, x: 0, y: 0, scale: 1, transition: { ...enterSpring, opacity: { duration: 0.2, ease } } },
+        exit: { opacity: 1, x: 0, y: 0, scale: 1, transition: { duration: 0 } },
       };
-  const list: Variants = { hidden: {}, show: { transition: { staggerChildren: reduced ? 0 : 0.06, delayChildren: reduced ? 0 : 0.35 } } };
+  const list: Variants = { hidden: {}, show: { transition: { staggerChildren: reduced ? 0 : 0.025, delayChildren: reduced ? 0 : 0.08 } } };
   const row: Variants = reduced
     ? { hidden: { opacity: 1, x: 0 }, show: { opacity: 1, x: 0, transition: { duration: 0 } } }
     : { hidden: { opacity: 0, x: -8 }, show: { opacity: 1, x: 0, transition: { duration: 0.4, ease } } };

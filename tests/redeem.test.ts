@@ -10,7 +10,7 @@ import { joinAs, makeUser, ownerWithWorkspace } from "./helpers/actors";
 import { createTestDb } from "./helpers/db";
 
 const DAY = 86_400_000;
-const t0 = Date.UTC(2026, 10, 14, 10, 0, 0);
+const t0 = Date.now();
 
 describe("codici di riscatto", () => {
   let db: AppDatabase;

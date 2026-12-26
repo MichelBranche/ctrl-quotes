@@ -172,7 +172,7 @@ describe("motore preventivi", () => {
     expect(stale.ok).toBe(false);
     expect(!stale.ok && stale.error).toBe("conflict");
     const list = must(await listQuotes(db, alpha, { q: "completo" }));
-    expect(list.items[0]).toMatchObject({ title: "Redesign completo", totalCents: 207400, status: "draft" });
+    expect(list.items[0]).toMatchObject({ title: "Redesign completo", totalCents: 207400, status: "draft", hasPublicLink: false });
     const after = must(await getQuoteEditor(db, alpha, id));
     expect(after.quote).toMatchObject({ templateKey: "bold", validUntil: "2026-12-31" });
   });
@@ -280,6 +280,21 @@ describe("motore preventivi", () => {
     must(await deleteQuote(db, member, memberQuote.id));
     must(await deleteQuote(db, alpha, ownerQuote.id));
     expect(must(await listQuotes(db, alpha)).workspaceTotal).toBe(0);
+  });
+
+  it("ordina l'elenco per aggiornamento, totale, stato e cliente", async () => {
+    const cheap = await newQuote({ title: "Alpha cheap" });
+    const priceyClient = must(await createClient(db, alpha, { kind: "azienda", name: "Zeta Studio", email: "zeta@example.com" })).id;
+    const priceyItem = must(await createCatalogItem(db, alpha, { type: "servizio", name: "Sito", unitPriceCents: 400000, taxRateBp: 2200 })).id;
+    const pricey = must(await createQuote(db, alpha, { clientId: priceyClient, title: "Zeta pricey", catalogItemIds: [priceyItem] }));
+    const byTotal = must(await listQuotes(db, alpha, { sort: "total" }));
+    expect(byTotal.items.map((row) => row.id)).toEqual([pricey.id, cheap.id]);
+    const byTotalAsc = must(await listQuotes(db, alpha, { sort: "-total" }));
+    expect(byTotalAsc.items.map((row) => row.id)).toEqual([cheap.id, pricey.id]);
+    const byClient = must(await listQuotes(db, alpha, { sort: "client" }));
+    expect(byClient.items.map((row) => row.clientName)).toEqual(["Studio Forma", "Zeta Studio"]);
+    const byUpdated = must(await listQuotes(db, alpha, { sort: "updated" }));
+    expect(byUpdated.items[0]?.id).toBe(pricey.id);
   });
 
   it("duplica con un nuovo numero e mostra lo storico nel cliente", async () => {
