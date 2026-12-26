@@ -15,6 +15,7 @@ export type MenuItem = {
 /** Small action menu. Items without permission stay visible, disabled, with the reason as hint. */
 export function ActionMenu({ label, items, align = "end" }: { label: string; items: MenuItem[]; align?: "start" | "end" }) {
   const [open, setOpen] = useState(false);
+  const [dropUp, setDropUp] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
@@ -35,7 +36,10 @@ export function ActionMenu({ label, items, align = "end" }: { label: string; ite
   }, [open]);
 
   useEffect(() => {
-    if (open) ref.current?.querySelector<HTMLButtonElement>("[role=menuitem]:not([aria-disabled=true])")?.focus();
+    if (!open) return;
+    const rect = ref.current?.getBoundingClientRect();
+    if (rect) setDropUp(window.innerHeight - rect.bottom < 280 && rect.top > window.innerHeight - rect.bottom);
+    ref.current?.querySelector<HTMLButtonElement>("[role=menuitem]:not([aria-disabled=true])")?.focus();
   }, [open]);
 
   return (
@@ -55,7 +59,7 @@ export function ActionMenu({ label, items, align = "end" }: { label: string; ite
         <div
           id={menuId}
           role="menu"
-          className={cn("menu-panel", align === "start" && "menu-start")}
+          className={cn("menu-panel", align === "start" && "menu-start", dropUp && "menu-up")}
           onKeyDown={(event) => {
             if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
             event.preventDefault();

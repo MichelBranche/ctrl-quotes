@@ -5,29 +5,35 @@ import { quotePaymentEvents, quotePaymentSettings } from "@/db/schema";
 import { createId } from "@/domain/ids";
 import { resolvePaymentCharge, type PaymentSnapshot } from "@/domain/payments";
 import { getWorkspacePaymentRow, loadQuotePaymentForPublic } from "@/server/payments";
+import { publicBaseUrl } from "@/server/public-links";
 import { loadPublicQuote } from "@/server/public-quote";
-import { resolvePublicLink } from "@/server/public-links";
-import { clientIp } from "@/server/request-meta";
-import { appBaseUrl, createQuoteCheckoutSession } from "@/server/stripe/connect";
+import { createRateLimiter, rateRules } from "@/server/rate-limit";
+import { clientIp, isSameOriginRequest } from "@/server/request-meta";
+import { createQuoteCheckoutSession } from "@/server/stripe/connect";
 import { and, eq } from "drizzle-orm";
 
 type Params = Promise<{ token: string }>;
 
 export async function POST(request: Request, context: { params: Params }): Promise<Response> {
   await ensureMigrated();
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: "Richiesta non consentita." }, { status: 403 });
+  }
   const { token } = await context.params;
   const clean = token.slice(0, 64);
   const db = getDb();
   const ip = clientIp(await headers());
   const view = await loadPublicQuote(db, clean, ip);
+  if (view.kind === "limited") return NextResponse.json({ error: "Troppe richieste, riprova tra poco." }, { status: 429 });
   if (view.kind !== "active") {
     return NextResponse.json({ error: "Questo link non è più attivo." }, { status: 404 });
   }
-  const resolved = await resolvePublicLink(db, clean, new Date());
-  if (resolved.state !== "active") {
-    return NextResponse.json({ error: "Questo link non è più attivo." }, { status: 404 });
+  const limiter = createRateLimiter(db);
+  const now = Date.now();
+  if (!(await limiter.hit(rateRules.quoteCheckout, ip, now)).ok || !(await limiter.hit(rateRules.linkCheckout, clean, now)).ok) {
+    return NextResponse.json({ error: "Troppe richieste, riprova tra poco." }, { status: 429 });
   }
-  const { workspaceId, id: quoteId } = resolved.quote;
+  const { workspaceId, quoteId } = view;
   const accepted = view.status === "accepted";
   const payment = await loadQuotePaymentForPublic(db, workspaceId, quoteId, accepted);
   if (!payment?.methods.includes("stripe") || !payment.stripe) {
@@ -76,8 +82,7 @@ export async function POST(request: Request, context: { params: Params }): Promi
     return NextResponse.json({ error: "L'account Stripe dello studio non è ancora attivo." }, { status: 409 });
   }
 
-  const origin = request.headers.get("origin");
-  const publicBase = origin && /^https?:\/\//.test(origin) ? origin.replace(/\/$/, "") : appBaseUrl();
+  const publicBase = publicBaseUrl();
   const result = await createQuoteCheckoutSession({
     connectedAccountId: workspace.stripeAccountId,
     workspaceId,
