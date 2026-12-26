@@ -679,7 +679,7 @@ html.lp-motion .lp-page {
 .lp-stage-shell {
   display: grid;
   gap: 14px;
-  padding: 14px;
+  padding: 14px 14px 22px;
   border-radius: 28px;
   background: rgba(12, 8, 36, 0.28);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -732,7 +732,7 @@ html.lp-motion .lp-page {
 .lp-hero-switch button {
   padding: 5px 9px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.82);
   font-size: 11px;
   font-weight: 650;
 }
@@ -744,7 +744,7 @@ html.lp-motion .lp-page {
 
 .lp-stage-art {
   position: relative;
-  aspect-ratio: 600 / 560;
+  aspect-ratio: 600 / 640;
   font-size: calc(100cqw / 37.5);
 }
 
@@ -834,22 +834,24 @@ html.lp-motion .lp-page {
 }
 
 .lp-float-accepted {
-  left: -10%;
-  top: 78%;
+  left: -6%;
+  top: auto;
+  bottom: 1%;
   z-index: 3;
   rotate: -4deg;
 }
 
 .lp-float-paid {
-  right: -6%;
-  top: 86%;
+  right: 1%;
+  top: auto;
+  bottom: 6%;
   z-index: 4;
   rotate: 3deg;
 }
 
 .lp-float-chips {
-  right: 4%;
-  top: -2%;
+  right: 1%;
+  top: 3%;
   z-index: 5;
   display: grid;
   gap: 0.45em;
@@ -1170,10 +1172,7 @@ html.lp-motion .lp-page {
 }
 
 .lp-squiggle-hero {
-  left: 39.5%;
-  bottom: 14%;
-  width: 116px;
-  rotate: -12deg;
+  display: none;
 }
 
 /* ================= BANDS ================= */
@@ -3333,7 +3332,7 @@ html.lp-motion .lp-page {
   }
 
   .lp-stage-art {
-    aspect-ratio: 600 / 680;
+    aspect-ratio: 600 / 760;
     font-size: calc(100cqw / 30);
   }
 
@@ -3350,8 +3349,9 @@ html.lp-motion .lp-page {
   }
 
   .lp-float-accepted {
-    left: -4%;
-    top: 78%;
+    left: -2%;
+    top: auto;
+    bottom: 0;
   }
 
   .lp-float-paid,

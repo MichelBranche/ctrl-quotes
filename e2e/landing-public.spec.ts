@@ -69,8 +69,10 @@ test("GSAP trova hero, manifesto e grafico e li anima allo scroll", async ({ pag
     .poll(async () => Number(await words.first().evaluate((node) => getComputedStyle(node).opacity)))
     .toBeLessThan(0.35);
 
-  await page.locator(".lp-manifesto").scrollIntoViewIfNeeded();
-  await page.locator(".lp-manifesto .lp-word").last().scrollIntoViewIfNeeded();
+  await page.locator(".lp-manifesto").evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    window.scrollTo(0, window.scrollY + rect.bottom - window.innerHeight * 0.5);
+  });
   await expect
     .poll(async () => {
       const opacities = await words.evaluateAll((nodes) => nodes.map((node) => Number(getComputedStyle(node).opacity)));
