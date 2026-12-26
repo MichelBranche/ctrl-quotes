@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createClient } from "@libsql/client";
 import { expect, test as setup, type APIRequestContext } from "@playwright/test";
 
 const baseURL = `http://127.0.0.1:${process.env.PORT ?? "3000"}`;
@@ -40,6 +41,20 @@ setup("prepara un account fittizio", async ({ request }) => {
     data: { name: "Studio Esempio", taxProfile: "ordinario" },
   });
   expect(workspace.ok()).toBeTruthy();
+  // The trial uses Starter limits. Existing quote flows still pick Editorial and Bold,
+  // so those two templates are unlocked for this workspace without changing the plan label.
+  const db = createClient({ url: "file:./data/e2e.db" });
+  const rows = await db.execute("select id from workspaces where name = 'Studio Esempio'");
+  const workspaceId = String(rows.rows[0]?.id ?? "");
+  expect(workspaceId).toBeTruthy();
+  const now = Date.now();
+  for (const templateId of ["tpl_editorial", "tpl_bold"]) {
+    await db.execute({
+      sql: "insert into workspace_template_unlocks (id, workspace_id, template_id, stripe_session_id, amount_cents, unlocked_at) values (?, ?, ?, ?, 200, ?)",
+      args: [`e2e-${templateId}`, workspaceId, templateId, `cs_e2e_${templateId}`, now],
+    });
+  }
+  db.close();
   await request.storageState({ path: "e2e/.auth/state.json" });
 });
 

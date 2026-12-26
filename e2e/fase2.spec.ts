@@ -245,6 +245,7 @@ test("template: preferiti e predefinito persistono", async ({ page }, testInfo) 
   for (const name of ["Swiss Minimal", "Studio Editorial", "Editorial Atelier", "Corporate Executive", "Bold Impact", "Monolith", "Terra Forma", "Voltage Grid", "Botanical Editorial", "Neon Orbit", "Vulcano"]) {
     await expect(page.getByRole("link", { name: `Dettagli del template ${name}` })).toBeVisible();
   }
+  await expect(page.getByText("Sblocca · 2 €").first()).toBeVisible();
   const fav = page.getByRole("button", { name: /Bold Impact (ai|dai) preferiti/ });
   const before = await fav.getAttribute("aria-pressed");
   await fav.click();

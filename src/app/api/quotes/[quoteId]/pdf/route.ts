@@ -4,7 +4,9 @@ import { getAuth } from "@/server/auth";
 import { loadQuoteAcceptance, toAcceptanceOverlay } from "@/server/acceptance";
 import { loadBillingTermsLine } from "@/server/invoicing";
 import { renderQuotePdf, pdfFilename } from "@/server/pdf/quote-pdf";
-import { getDraftSnapshot, getVersionSnapshot, loadSnapshotImages } from "@/server/quotes";
+import { templateIdFor } from "@/domain/templates";
+import { findQuote, getDraftSnapshot, getVersionSnapshot, loadSnapshotImages } from "@/server/quotes";
+import { assertTemplateUsable } from "@/server/template-access";
 import { listWorkspaces } from "@/server/workspaces";
 
 /**
@@ -29,6 +31,11 @@ export async function GET(request: Request, context: { params: Promise<{ quoteId
   const result = versionNo ? await getVersionSnapshot(db, actor, id, versionNo) : await getDraftSnapshot(db, actor, id);
   if (!result.ok) return new Response("Non trovato", { status: 404 });
   const snapshot = "snapshot" in result.value ? result.value.snapshot : result.value;
+  const quote = await findQuote(db, actor.workspaceId, id);
+  const templateId = quote?.templateId ?? templateIdFor(snapshot.template);
+  const storedId = quote?.templateId ?? null;
+  const usable = await assertTemplateUsable(db, workspace, templateId, storedId);
+  if (!usable.ok) return new Response(usable.message, { status: 403 });
   const images = await loadSnapshotImages(db, actor, snapshot);
   const acceptance = toAcceptanceOverlay(await loadQuoteAcceptance(db, actor.workspaceId, id), false);
   const billingTerms = await loadBillingTermsLine(db, actor.workspaceId, id);

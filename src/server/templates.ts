@@ -5,6 +5,8 @@ import { templateIdFor, templateInfo, templateOrder, type TemplateKey } from "@/
 import { authorize, notFound, ok, type Actor, type Result } from "@/server/access";
 import { writeAuditLog } from "@/server/audit";
 import { getWorkspaceConfig, upsertSettings } from "@/server/settings";
+import { assertTemplateUsable, loadTemplateAccess, templateRowAccess } from "@/server/template-access";
+import { getWorkspaceForUser } from "@/server/workspaces";
 
 export type { TemplateKey };
 
@@ -15,6 +17,10 @@ export type TemplateRow = {
   description: string;
   isFavorite: boolean;
   isDefault: boolean;
+  locked: boolean;
+  includedInPlan: boolean;
+  unlocked: boolean;
+  includedLabel: string | null;
 };
 
 const order: TemplateKey[] = templateOrder;
@@ -26,6 +32,9 @@ function asKey(value: string): TemplateKey | null {
 export async function listTemplates(db: AppDatabase, actor: Actor): Promise<Result<TemplateRow[]>> {
   const config = await getWorkspaceConfig(db, actor);
   if (!config.ok) return config;
+  const workspace = await getWorkspaceForUser(db, actor.userId, actor.workspaceId);
+  if (!workspace) return notFound("Workspace non trovato.");
+  const access = await loadTemplateAccess(db, workspace);
   const [rows, favorites] = await Promise.all([
     db.select().from(templates).orderBy(asc(templates.createdAt)),
     db
@@ -49,6 +58,7 @@ export async function listTemplates(db: AppDatabase, actor: Actor): Promise<Resu
             description: templateInfo[key].description,
             isFavorite: favoriteIds.has(row.id),
             isDefault: row.id === defaultId,
+            ...templateRowAccess(access, key),
           },
         ];
       })
@@ -85,6 +95,8 @@ export async function setDefaultTemplate(db: AppDatabase, actor: Actor, template
   const access = await authorize(db, actor, "templates.default");
   if (!access.ok) return access;
   if (!(await templateExists(db, templateId))) return notFound("Template non trovato.");
+  const usable = await assertTemplateUsable(db, access.value, templateId);
+  if (!usable.ok) return usable;
   await upsertSettings(db, actor.workspaceId, { defaultTemplateId: templateId });
   await writeAuditLog(db, {
     workspaceId: actor.workspaceId,

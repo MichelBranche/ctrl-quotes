@@ -14,6 +14,7 @@ import { quoteJobHandlers } from "@/server/quote-send-job";
 import { createQuote, getQuoteEditor, saveDraft } from "@/server/quotes";
 import { createTestDb } from "./helpers/db";
 import { joinAs, ownerWithWorkspace } from "./helpers/actors";
+import { grantProPlan } from "./helpers/plans";
 
 function must<T>(result: { ok: true; value: T } | { ok: false; message: string }): T {
   if (!result.ok) throw new Error(result.message);
@@ -105,6 +106,7 @@ describe("invio del preventivo", () => {
     const first = must(await sendQuote(db, alpha, quoteId, { mode: "link", revision: await revision() }));
     const editor = must(await getQuoteEditor(db, alpha, quoteId));
     expect(editor.quote.sentVersionId).toBeTruthy();
+    await grantProPlan(db, alpha.workspaceId);
     await new Promise((resolve) => setTimeout(resolve, 5));
     must(
       await saveDraft(db, alpha, quoteId, {

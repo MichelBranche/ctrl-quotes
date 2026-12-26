@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { SetupFlow } from "@/components/onboarding/setup-flow";
+import { planIncludesTemplate } from "@/domain/template-entitlements";
 import { templateInfo, templateKeys } from "@/domain/templates";
 import { listReusableBrandsAction } from "@/server/actions/onboarding";
 import { pathAfterAuth, setupWorkspaceFor } from "@/server/onboarding-path";
@@ -29,6 +30,7 @@ export default async function SetupPage() {
         name: templateInfo[key].name,
         description: templateInfo[key].description,
         accent: templateInfo[key].accent,
+        locked: !planIncludesTemplate("starter", key),
       }))}
     />
   );

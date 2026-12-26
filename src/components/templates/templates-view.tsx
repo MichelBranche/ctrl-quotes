@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, StatusBadge } from "@/components/ui/status";
 import { setDefaultTemplateAction, toggleFavoriteAction } from "@/server/actions/settings";
 import type { TemplateRow } from "@/server/templates";
+import { TemplateLockBadge, TemplateUnlockActions } from "@/components/templates/template-unlock";
 import { cn } from "@/lib/cn";
 
 export function TemplatesView({
@@ -21,12 +22,14 @@ export function TemplatesView({
   selectedKey,
   brand,
   permissions,
+  notice,
 }: {
   templates: TemplateRow[];
   view: "all" | "favorites";
   selectedKey: string | null;
   brand: { companyName: string; logoUrl: string | null };
-  permissions: { favorite: boolean; setDefault: boolean };
+  permissions: { favorite: boolean; setDefault: boolean; purchase: boolean };
+  notice?: string | null;
 }) {
   const href = useHref();
   const { pending, run } = useAction();
@@ -51,6 +54,7 @@ export function TemplatesView({
       <div>
         <motion.div {...m.head(leaving)}>
           <PageHeader title="Libreria template" subtitle="Scegli lo stile predefinito dei tuoi preventivi e segna i preferiti." />
+          {notice ? <p className="info-note" role="status">{notice}</p> : null}
         </motion.div>
         <motion.nav className="filter-tabs inline" aria-label="Filtra template" variants={m.item} custom={FROM_TOP}>
           <Link href={href({ view: null })} aria-current={view === "all" ? "page" : undefined} scroll={false} replace>
@@ -95,9 +99,10 @@ export function TemplatesView({
                     ))}
                   </span>
                   <strong>{template.name}</strong>
+                  <TemplateLockBadge template={template} />
                   {template.isDefault ? (
                     <StatusBadge tone="info">Predefinito</StatusBadge>
-                  ) : (
+                  ) : template.locked ? null : (
                     <Button
                       variant="secondary"
                       className="btn-sm"
@@ -129,6 +134,8 @@ export function TemplatesView({
             {selected.isDefault ? <StatusBadge tone="info">Predefinito</StatusBadge> : null}
           </header>
           <p className="muted">{selected.description}</p>
+          <TemplateLockBadge template={selected} />
+          <TemplateUnlockActions template={selected} canPurchase={permissions.purchase} />
           <div className="template-pages">
             {[0, 1, 2].map((page) => (
               <TemplateCover key={`${selected.key}-${page}`} templateKey={selected.key} brandName={brand.companyName} logoUrl={brand.logoUrl} page={page} large />
@@ -153,6 +160,8 @@ export function TemplatesView({
           </p>
           {selected.isDefault ? (
             <p className="muted small">I nuovi preventivi useranno questo template.</p>
+          ) : selected.locked ? (
+            <p className="muted small">L&apos;anteprima resta disponibile. Per usarlo come predefinito, sbloccalo prima.</p>
           ) : (
             <Button
               disabled={!permissions.setDefault || pending}

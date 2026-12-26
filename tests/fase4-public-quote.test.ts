@@ -9,6 +9,7 @@ import { revokeQuoteLink, sendQuote } from "@/server/quote-send";
 import { createQuote, getQuoteEditor, saveDraft } from "@/server/quotes";
 import { createTestDb } from "./helpers/db";
 import { ownerWithWorkspace } from "./helpers/actors";
+import { grantProPlan } from "./helpers/plans";
 
 function must<T>(result: { ok: true; value: T } | { ok: false; message: string }): T {
   if (!result.ok) throw new Error(result.message);
@@ -37,6 +38,7 @@ describe("pagina pubblica del preventivo", () => {
 
   it("mostra la versione inviata, non la bozza modificata dopo", async () => {
     const editor = must(await getQuoteEditor(db, alpha, quoteId));
+    await grantProPlan(db, alpha.workspaceId);
     must(await saveDraft(db, alpha, quoteId, { revision: editor.revision, title: "Titolo nella bozza", clientId, templateId: "tpl_bold", validUntil: editor.quote.validUntil, document: editor.document }));
     const view = await loadPublicQuote(db, token, ip);
     expect(view.kind).toBe("active");

@@ -47,6 +47,7 @@ import {
 import { lockedChange, lockedChangeMessage } from "@/domain/locks";
 import { asQuoteStatus, isEditable, type QuoteFilter, type QuoteStatus } from "@/domain/quote-status";
 import { authorize, conflict, invalid, notFound, ok, type Actor, type Failure, type Result } from "@/server/access";
+import { assertTemplateUsable } from "@/server/template-access";
 import { writeAuditLog } from "@/server/audit";
 import { getWorkspaceConfig, type WorkspaceConfig } from "@/server/settings";
 
@@ -339,8 +340,14 @@ export async function createQuote(db: AppDatabase, actor: Actor, raw: unknown): 
   const client = await findClientRow(db, actor.workspaceId, input.clientId);
   if (!client) return notFound("Cliente non trovato in questo workspace.");
   if (client.status === "archived") return invalid("Il cliente è archiviato. Ripristinalo prima di preparare un preventivo.");
-  const templateId = input.templateId ?? config.value.settings.defaultTemplateId ?? templateIdFor("minimal");
+  let templateId = input.templateId ?? config.value.settings.defaultTemplateId ?? templateIdFor("minimal");
   if (!(await templateExists(db, templateId))) return notFound("Template non trovato.");
+  const usable = await assertTemplateUsable(db, access.value, templateId);
+  if (!usable.ok) {
+    if (input.templateId) return usable;
+    templateId = templateIdFor("minimal");
+    if (!(await templateExists(db, templateId))) return notFound("Template non trovato.");
+  }
   const lines = await linesFromCatalog(db, actor.workspaceId, input.catalogItemIds);
   if (!lines.ok) return lines;
 
@@ -709,6 +716,8 @@ export async function saveDraft(db: AppDatabase, actor: Actor, quoteId: string, 
     if (!client) return notFound("Cliente non trovato in questo workspace.");
   }
   if (!(await templateExists(db, input.templateId))) return notFound("Template non trovato.");
+  const usable = await assertTemplateUsable(db, access.value, input.templateId, quote.templateId);
+  if (!usable.ok) return usable;
   const assetIssue = await checkAssets(db, actor.workspaceId, input.document);
   if (assetIssue) return assetIssue;
   // Locked blocks keep their content, whatever the client sends. The revision check below makes
@@ -770,6 +779,10 @@ export async function createVersion(
   const document = parseDocument(draft.blocksJson);
   if (!document) return invalid("La bozza contiene dati non validi. Correggila prima di creare una versione.");
   if (!quote.clientId) return invalid("Scegli un cliente prima di creare una versione.");
+  if (quote.templateId) {
+    const usable = await assertTemplateUsable(db, access.value, quote.templateId, quote.templateId);
+    if (!usable.ok) return usable;
+  }
   const config = await getWorkspaceConfig(db, actor);
   if (!config.ok) return config;
   const snapshot = await buildSnapshot(db, actor, config.value, quote, document, { embedLogo: true });
