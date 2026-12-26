@@ -155,7 +155,7 @@ export const plans: Record<PlanId, Plan> = {
       { label: "Creazione preventivi", icon: "layers", soon: false },
       { label: "Gestione clienti", icon: "user", soon: false },
       { label: "Report di base", icon: "chart", soon: false },
-      { label: "Template standard", icon: "grid", soon: false },
+      { label: "2 template inclusi, gli altri in anteprima", icon: "grid", soon: false },
     ],
     next: { eyebrow: "Upgrade", title: "Vuoi di più?", body: "Scopri il Piano Pro e sblocca funzionalità avanzate.", plan: "pro" },
   },
@@ -197,6 +197,7 @@ export const plans: Record<PlanId, Plan> = {
     includes: [
       { label: quoteSendDailyLimitLabel("business"), icon: "send", soon: false },
       { label: "Tutte le funzionalità Pro", icon: "layers", soon: false },
+      { label: "Tutti i template, anche quelli futuri", icon: "grid", soon: false },
       { label: teamSeatLimitLabel("business"), icon: "users", soon: false },
       { label: "Controlli amministrativi", icon: "chart", soon: true },
       { label: "Sicurezza avanzata", icon: "shield", soon: true },

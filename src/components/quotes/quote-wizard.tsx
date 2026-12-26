@@ -23,6 +23,7 @@ import { createClientInlineAction } from "@/server/actions/clients";
 import { createQuickDraftAction, createQuoteAction } from "@/server/actions/quotes";
 import type { ClientOption, QuotableItem } from "@/server/quotes";
 import type { TemplateRow } from "@/server/templates";
+import { TemplateLockBadge, TemplateUnlockActions } from "@/components/templates/template-unlock";
 import { cn } from "@/lib/cn";
 
 type Step = 1 | 2 | 3;
@@ -38,6 +39,7 @@ export function QuoteWizard({
   defaults,
   brand,
   canWrite,
+  canPurchase = false,
 }: {
   clients: ClientOption[];
   items: QuotableItem[];
@@ -47,11 +49,12 @@ export function QuoteWizard({
   defaults: { validityDays: number; taxProfile: TaxProfile; stampDutyNote: boolean };
   brand: { companyName: string; logoUrl: string | null };
   canWrite: boolean;
+  canPurchase?: boolean;
 }) {
   const router = useRouter();
   const { run, pending, error } = useAction();
   const clientAction = useAction();
-  const defaultTemplate = templates.find((template) => template.isDefault) ?? templates[0];
+  const defaultTemplate = templates.find((template) => template.isDefault && !template.locked) ?? templates.find((template) => !template.locked) ?? templates[0];
   const [step, setStepState] = useState<Step>(preselectedClientId ? 2 : 1);
   // +1 forward, -1 back: the step card leaves towards where it goes and the next one comes from the other side.
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -79,6 +82,7 @@ export function QuoteWizard({
   const [creatingClient, setCreatingClient] = useState(clients.length === 0);
   const quickStarted = useRef(false);
   const [templateId, setTemplateId] = useState<string | null>(defaultTemplate?.id ?? null);
+  const selectedTemplate = templates.find((template) => template.id === templateId) ?? null;
   const [clientQuery, setClientQuery] = useState("");
   const [itemQuery, setItemQuery] = useState("");
   const [title, setTitle] = useState("");
@@ -349,12 +353,14 @@ export function QuoteWizard({
                   <span className="wizard-template-name">
                     <strong>{template.name}</strong>
                     {template.isDefault ? <StatusBadge tone="info">Predefinito</StatusBadge> : null}
+                    <TemplateLockBadge template={template} />
                   </span>
                   <span className="muted small">{templateInfo[template.key].description}</span>
                 </button>
               </li>
             ))}
           </ul>
+          {selectedTemplate?.locked ? <TemplateUnlockActions template={selectedTemplate} canPurchase={canPurchase} /> : null}
           <div className="wizard-actions">
             <Button variant="ghost" onClick={() => setStep(1)}>
               <ArrowLeft size={16} aria-hidden="true" /> Indietro
@@ -369,7 +375,7 @@ export function QuoteWizard({
             >
               Usa il predefinito
             </Button>
-            <Button onClick={() => setStep(3)} disabled={!templateId}>
+            <Button onClick={() => setStep(3)} disabled={!selectedTemplate || selectedTemplate.locked}>
               Continua <ArrowRight size={16} aria-hidden="true" />
             </Button>
           </div>

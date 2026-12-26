@@ -185,7 +185,7 @@ function Fields({ block, onChange, ctx, part }: { block: QuoteBlock; onChange: (
           </div>
           <label className="checkline">
             <input type="checkbox" checked={block.breakdown} onChange={(event) => onChange({ ...block, breakdown: event.target.checked })} />
-            <span>Mostra la ripartizione dei costi (Corporate Executive e Bold Impact)</span>
+            <span>Mostra la ripartizione dei costi (Corporate Executive, Bold Impact, Terra Forma e Voltage Grid)</span>
           </label>
           <TextAreaField label="Nota sotto il riepilogo" value={block.body} maxLength={6000} rows={4} onChange={(event) => onChange({ ...block, body: event.target.value })} />
         </>

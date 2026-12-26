@@ -246,14 +246,14 @@ describe("righe nel documento stampato", () => {
     expect(printedWidths([2, 4])).toEqual([33.33, 66.67]);
   });
 
-  it("il PDF stampa le righe in tutti e cinque i template", async () => {
+  it("il PDF stampa le righe in tutti gli undici template", async () => {
     for (const key of templateKeys) {
       const pdf = await renderQuotePdf(snapshotWith(key, withRows), { images: new Map(), watermark: null });
       expect(pdf.length).toBeGreaterThan(10_000);
       const plain = await renderQuotePdf(demoSnapshot(key), { images: new Map(), watermark: null });
       expect(pdf.length).toBeGreaterThan(plain.length);
     }
-  }, 120_000);
+  }, 180_000);
 });
 
 describe("maniglia tra due colonne", () => {

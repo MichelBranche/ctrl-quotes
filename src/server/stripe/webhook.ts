@@ -1,7 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import type { AppDatabase } from "@/db/client";
-import { stripeProcessedEvents, subscriptions, workspaces } from "@/db/schema";
+import { stripeProcessedEvents, subscriptions, templates, workspaces } from "@/db/schema";
 import { createId } from "@/domain/ids";
 import {
   isPaidCheckoutPlan,
@@ -13,6 +13,12 @@ import {
   type PaidCheckoutPlanId,
 } from "@/domain/stripe-plans";
 import { writeAuditLog } from "@/server/audit";
+import {
+  TEMPLATE_UNLOCK_AMOUNT_CENTS,
+  TEMPLATE_UNLOCK_CURRENCY,
+  TEMPLATE_UNLOCK_KIND,
+} from "@/domain/template-entitlements";
+import { fulfillTemplateUnlock } from "@/server/template-access";
 
 export type StripeLikeEvent = {
   id: string;
@@ -191,6 +197,58 @@ export async function applyStripeEvent(
   }
 }
 
+function sessionPaid(object: Record<string, unknown>): boolean {
+  const payment = asString(object.payment_status);
+  const status = asString(object.status);
+  if (payment && payment !== "paid" && payment !== "no_payment_required") return false;
+  if (status && status !== "complete") return false;
+  return true;
+}
+
+/** Unlocks one template after a paid Checkout session. Safe to call from the webhook and from the return URL. */
+export async function applyTemplateUnlockSession(
+  db: AppDatabase,
+  object: Record<string, unknown>,
+  now = new Date(),
+): Promise<ApplyStripeEventResult> {
+  const meta = metadataOf(object);
+  if (meta.kind !== TEMPLATE_UNLOCK_KIND) return { applied: false, skipped: true, workspaceId: meta.workspace_id ?? null };
+  if (asString(object.mode) && asString(object.mode) !== "payment") {
+    return { applied: false, skipped: true, workspaceId: meta.workspace_id ?? null };
+  }
+  if (!sessionPaid(object)) return { applied: false, skipped: true, workspaceId: meta.workspace_id ?? null };
+
+  const workspaceId = await existingWorkspaceId(db, meta.workspace_id ?? asString(object.client_reference_id));
+  const templateId = meta.template_id ?? null;
+  const sessionId = asString(object.id);
+  const currency = asString(object.currency);
+  const amount = typeof object.amount_total === "number" ? object.amount_total : null;
+  if (!workspaceId || !templateId || !sessionId) return { applied: false, skipped: true, workspaceId };
+  if (currency && currency !== TEMPLATE_UNLOCK_CURRENCY) return { applied: false, skipped: true, workspaceId };
+  if (amount != null && amount !== TEMPLATE_UNLOCK_AMOUNT_CENTS) return { applied: false, skipped: true, workspaceId };
+
+  const [template] = await db.select({ id: templates.id }).from(templates).where(eq(templates.id, templateId)).limit(1);
+  if (!template) return { applied: false, skipped: true, workspaceId };
+
+  const result = await fulfillTemplateUnlock(db, {
+    workspaceId,
+    templateId,
+    stripeSessionId: sessionId,
+    amountCents: amount ?? TEMPLATE_UNLOCK_AMOUNT_CENTS,
+    now,
+  });
+  if (result.inserted) {
+    await writeAuditLog(db, {
+      workspaceId,
+      action: "billing.template_unlocked",
+      entityType: "template",
+      entityId: templateId,
+      meta: { stripeSessionId: sessionId, amountCents: amount ?? TEMPLATE_UNLOCK_AMOUNT_CENTS },
+    });
+  }
+  return { applied: result.inserted, skipped: !result.inserted, workspaceId };
+}
+
 async function applyRecordedStripeEvent(
   db: AppDatabase,
   event: StripeLikeEvent,
@@ -203,29 +261,34 @@ async function applyRecordedStripeEvent(
 
   if (event.type === "checkout.session.completed") {
     const meta = metadataOf(object);
-    // Quote payments on a connected account belong to the Connect webhook.
-    if (meta.quote_id || asString(object.mode) === "payment") {
+    if (meta.kind === TEMPLATE_UNLOCK_KIND) {
+      const unlocked = await applyTemplateUnlockSession(db, object, now);
+      workspaceId = unlocked.workspaceId;
+      applied = unlocked.applied;
+    } else if (meta.quote_id || asString(object.mode) === "payment") {
+      // Quote payments on a connected account belong to the Connect webhook.
       return { applied: false, skipped: true, workspaceId: meta.workspace_id ?? null };
-    }
-    workspaceId = await findWorkspaceId(db, object);
-    const metaPlan = meta.plan;
-    const plan = isPaidCheckoutPlan(metaPlan) ? metaPlan : planFromStripeObject(object, env);
-    const subscriptionId = asString(object.subscription);
-    const customerId = asString(object.customer);
-    if (workspaceId) {
-      await upsertSubscription(db, {
-        workspaceId,
-        customerId,
-        subscriptionId,
-        status: "active",
-        plan,
-        periodEnd: null,
-        cancelAtPeriodEnd: false,
-        priceId: null,
-        now,
-      });
-      await applyWorkspacePlan(db, workspaceId, plan, now);
-      applied = true;
+    } else {
+      workspaceId = await findWorkspaceId(db, object);
+      const metaPlan = meta.plan;
+      const plan = isPaidCheckoutPlan(metaPlan) ? metaPlan : planFromStripeObject(object, env);
+      const subscriptionId = asString(object.subscription);
+      const customerId = asString(object.customer);
+      if (workspaceId) {
+        await upsertSubscription(db, {
+          workspaceId,
+          customerId,
+          subscriptionId,
+          status: "active",
+          plan,
+          periodEnd: null,
+          cancelAtPeriodEnd: false,
+          priceId: null,
+          now,
+        });
+        await applyWorkspacePlan(db, workspaceId, plan, now);
+        applied = true;
+      }
     }
   } else if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated") {
     workspaceId = await findWorkspaceId(db, object);

@@ -10,6 +10,7 @@ import { joinAs, makeUser, ownerWithWorkspace } from "./helpers/actors";
 import { createTestDb } from "./helpers/db";
 
 const DAY = 86_400_000;
+/** Relative clock: listWorkspaces compares the override with Date.now(), so a fixed past date expires. */
 const t0 = Date.now();
 
 describe("codici di riscatto", () => {

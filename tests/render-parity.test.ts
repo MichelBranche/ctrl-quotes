@@ -36,7 +36,7 @@ async function current(): Promise<Golden> {
 }
 
 describe("parità di resa", () => {
-  it("PDF e anteprima web dei cinque template restano identici", async () => {
+  it("PDF e anteprima web degli undici template restano identici", async () => {
     const now = await current();
     if (process.env.UPDATE_GOLDEN === "1") {
       fs.writeFileSync(goldenFile, `${JSON.stringify(now, null, 2)}\n`);

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { QuoteEditor } from "@/components/quote-editor/quote-editor";
 import { EmptyState, Skeleton } from "@/components/ui/status";
+import { can } from "@/domain/permissions";
 import { requireContext } from "@/server/context";
 import { editorVisualeEnabled, quoteSendingEnabled } from "@/server/flags";
 import { getQuoteEditor, listClientOptions, listQuotableItems } from "@/server/quotes";
@@ -23,7 +24,7 @@ export default function QuoteEditorPage({ params }: { params: Params }) {
 async function EditorContent({ params }: { params: Params }) {
   await connection();
   const { quoteId } = await params;
-  const { db, actor } = await requireContext();
+  const { db, actor, workspace } = await requireContext();
   const editor = await getQuoteEditor(db, actor, quoteId.slice(0, 64));
   if (!editor.ok) {
     return <EmptyState title="Preventivo non disponibile" body="Il preventivo non esiste, è stato eliminato o appartiene a un altro workspace." />;
@@ -47,6 +48,7 @@ async function EditorContent({ params }: { params: Params }) {
       visuale={editorVisualeEnabled()}
       sending={quoteSendingEnabled()}
       textStyles={config.value.brand.textStyles}
+      canPurchase={can(workspace.role, "billing.manage")}
     />
   );
 }

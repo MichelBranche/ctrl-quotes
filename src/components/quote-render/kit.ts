@@ -156,6 +156,11 @@ export const fonts = {
   display: "CQArchivo",
   /** Serif with lining figures, for big amounts and numbering. */
   figures: "CQFigures",
+  anton: "CQAnton",
+  mono: "CQPlex",
+  baskerville: "CQBaskerville",
+  manrope: "CQManrope",
+  playfair: "CQPlayfair",
 } as const;
 
 export function flatten(style: ViewProps["style"]): Style {

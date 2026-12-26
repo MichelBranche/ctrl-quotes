@@ -177,7 +177,7 @@ describe("PDF reali", () => {
       // Nothing runs past the foot of a page (Bold's last dark band bleeds into the 30 pt margin on purpose).
       for (const printed of result.pages) for (const item of printed.items) expect(item.bottom, key).toBeLessThanOrEqual(printed.bottom + 31);
     }
-  }, 120_000);
+  }, 180_000);
 
   it("una riga che salterebbe lasciando mezza pagina vuota viene impilata", async () => {
     const snapshot = demoSnapshot("minimal");

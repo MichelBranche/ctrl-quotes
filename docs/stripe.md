@@ -5,6 +5,7 @@ Checkout e portale cliente si accendono solo se `STRIPE_SECRET_KEY` è impostata
 ## Cosa si vende
 
 - Piani **Pro** e **Business**, mensili o annuali, importi da `src/domain/plans.ts` in EUR.
+- Sblocco singolo di un template non incluso nel piano: pagamento una tantum di **2,00 EUR** (`mode: payment`), permanente per il workspace.
 - L'annuale è dodici mesi meno il 20% (Starter 86,40 EUR, Pro 182,40 EUR, Business 470,40 EUR). Tutti e tre i piani si acquistano.
 
 ## Prova gratuita
@@ -32,7 +33,7 @@ Crea in modo idempotente prodotti, prezzi mensili e annuali e la configurazione 
 
 Webhook: `https://quotes.ctrlagency.dev/api/stripe/webhook`
 
-Eventi gestiti: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`. Gli eventi sono idempotenti (`stripe_processed_events`).
+Eventi gestiti: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`. Gli eventi sono idempotenti (`stripe_processed_events`). Uno sblocco template usa `checkout.session.completed` con `metadata.kind=template_unlock` e viene confermato anche al ritorno su `/app/templates`. La riga sta in `workspace_template_unlocks`, unica per workspace e template.
 
 Un downgrade o una disdetta non rimuove i membri: se i posti superano il nuovo limite, si bloccano solo i nuovi inviti.
 

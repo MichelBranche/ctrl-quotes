@@ -70,6 +70,8 @@ export const iconShapes: Record<string, IconShape[]> = {
     { t: "ellipse", cx: 12, cy: 5, rx: 8, ry: 3 },
     { t: "path", d: "M4 5v12c0 4 16 4 16 0V5M4 11c0 4 16 4 16 0" },
   ],
+  leaf: [{ t: "path", d: "M5 19c8-1 13-7 14-15-8 1-14 7-14 15ZM5 19c2-5 6-9 11-11" }],
+  stack: [{ t: "path", d: "m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5" }],
 };
 
 /** Highlight icon per template family: the line icons of each design package. */

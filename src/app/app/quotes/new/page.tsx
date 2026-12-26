@@ -50,6 +50,7 @@ async function NewQuoteContent({ searchParams }: { searchParams: Search }) {
         logoUrl: config.value.brand.logo ? `/api/assets/${config.value.brand.logo.assetId}` : null,
       }}
       canWrite={can(workspace.role, "quotes.write")}
+      canPurchase={can(workspace.role, "billing.manage")}
     />
   );
 }
